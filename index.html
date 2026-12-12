@@ -833,6 +833,86 @@ var o=[];var l=Array.isArray(e);for(f=n.s.c;f<=n.e.c;++f)s[f]=ya(f);for(var c=n.
 
 </script>
 <script>
+'use strict';
+
+const MockExam = (() => {
+  const columns = [
+    '姓名', '性别', '班级', '特色类', '特色类成绩', '力量类', '力量类成绩', '力量类得分',
+    '跳跃类', '跳跃类成绩', '跳跃类得分', '耐力类', '耐力类成绩', '大球类', '大球类成绩', '考试日期',
+  ];
+  const optionalColumns = ['特色类成绩'];
+  const defaultClasses = ['九2', '九3', '九4', '九5', '九6'];
+  const clean = value => String(value ?? '').normalize('NFKC').trim();
+  const classKey = value => {
+    const name = clean(value).replace(/\s/g, '');
+    const match = /^([七八九789])(?:年级)?(?:\((\d+)\)|(\d+))班?$/.exec(name);
+    if (!match) return name;
+    const grade = { '7': '七', '8': '八', '9': '九' }[match[1]] || match[1];
+    return grade + Number(match[2] || match[3]);
+  };
+
+  function read(XLSX, bytes) {
+    const book = XLSX.read(bytes, { type: 'array', cellHTML: false, cellFormula: false });
+    const rows = [];
+    let foundHeader = false;
+    for (const name of book.SheetNames) {
+      const sheet = book.Sheets[name];
+      if (!sheet?.['!ref']) continue;
+      const range = XLSX.utils.decode_range(sheet['!ref']);
+      const cell = (r, c) => sheet[XLSX.utils.encode_cell({ r, c })]?.v;
+      for (let header = range.s.r; header <= Math.min(range.e.r, range.s.r + 19); header++) {
+        const positions = new Map();
+        for (let c = range.s.c; c <= range.e.c; c++) {
+          if (c === 1 || c === 25) continue;
+          const label = clean(cell(header, c)).replace(/\s/g, '');
+          if (columns.includes(label) && !positions.has(label)) positions.set(label, c);
+        }
+        if (!columns.every(label => label === '性别' || optionalColumns.includes(label) || positions.has(label))) continue;
+        // 精简表的第二列是性别，原始表的性别已有独立列。
+        if (!positions.has('性别') && clean(cell(header, 1)) === '性别') {
+          positions.set('性别', 1);
+        }
+        if (!positions.has('性别')) continue;
+        foundHeader = true;
+        for (let r = header + 1; r <= range.e.r; r++) {
+          const student = cell(r, positions.get('姓名'));
+          const group = cell(r, positions.get('班级'));
+          if (!String(student ?? '').trim() || !classKey(group) || clean(student) === '姓名') continue;
+          // 工作表数据行只访问白名单列，证件字段不进入导入数据。
+          const fields = Object.fromEntries([...positions].map(([label, c]) => [label, cell(r, c)]));
+          const date = fields['考试日期'];
+          if (typeof date === 'number') {
+            const parts = XLSX.SSF.parse_date_code(date, { date1904: book.Workbook?.WBProps?.date1904 });
+            if (parts) fields['考试日期'] = isoDate(parts.y, parts.m, parts.d);
+          }
+          rows.push({ fields, rowNumber: r + 1, classKey: classKey(group) });
+        }
+        break;
+      }
+    }
+    if (!foundHeader) throw new Error('未找到模拟考表头，请核对姓名、班级、各项目成绩和考试日期等列。');
+    if (!rows.length) throw new Error('表内没有可导入的学生。');
+    return rows;
+  }
+
+  function isoDate(year, month, day) {
+    const date = new Date(Date.UTC(year, month - 1, day));
+    return date.getUTCFullYear() === year && date.getUTCMonth() === month - 1 && date.getUTCDate() === day
+      ? date.toISOString().slice(0, 10) : '';
+  }
+
+  function dateOf(value) {
+    const match = /^(\d{4})[-/.年](\d{1,2})[-/.月](\d{1,2})日?$/.exec(clean(value));
+    return match ? isoDate(+match[1], +match[2], +match[3]) : '';
+  }
+
+  return { columns, defaultClasses, classKey, clean, read, dateOf };
+})();
+
+if (typeof module !== 'undefined' && module.exports) module.exports = MockExam;
+
+</script>
+<script>
 /* =========================================================================
    初中体育助手 · 温州体育中考（手机优先）
    数据保存在本机浏览器；支持导出 CSV / JSON 备份。
@@ -1221,14 +1301,23 @@ function normalizeV1(old) {
   return normalizeDB({ ...old, groups, students, attendance, results });
 }
 
+let lastStoredDB = null;
 function loadDB() {
   if (!storageOK) return emptyDB();
   try {
     const raw = localStorage.getItem(STORE_KEY);
-    if (raw) return normalizeDB(JSON.parse(raw));
+    if (raw) {
+      const loaded = normalizeDB(JSON.parse(raw));
+      lastStoredDB = raw;
+      return loaded;
+    }
     const migrated = migrateV1();
     if (migrated) {
-      try { localStorage.setItem(STORE_KEY, JSON.stringify(migrated)); } catch (e) {}
+      try {
+        const encoded = JSON.stringify(migrated);
+        localStorage.setItem(STORE_KEY, encoded);
+        lastStoredDB = encoded;
+      } catch (e) {}
       return migrated;
     }
   } catch (e) { console.warn('读取数据失败', e); }
@@ -1239,7 +1328,12 @@ let db = loadDB();
 
 function persist() {
   if (!storageOK) return false;
-  try { localStorage.setItem(STORE_KEY, JSON.stringify(db)); return true; }
+  try {
+    const encoded = JSON.stringify(db);
+    localStorage.setItem(STORE_KEY, encoded);
+    lastStoredDB = encoded;
+    return true;
+  }
   catch (e) { console.error(e); toast('保存失败：浏览器存储空间可能已满', 'err'); return false; }
 }
 
@@ -2615,11 +2709,12 @@ function focusNextEntry() {
   }
 }
 
-function addResult(groupId, studentId, key, value, date) {
-  const same = db.results.find(r => r.groupId === groupId && r.studentId === studentId && r.itemKey === key && r.date === date);
+function addResult(groupId, studentId, key, value, date, target = db) {
+  const same = target.results.find(r => r.groupId === groupId && r.studentId === studentId && r.itemKey === key && r.date === date);
   const result = { value, createdAt: Date.now(), ...(key === 'longjump' ? { valueType: 'distance' } : {}) };
   if (same) Object.assign(same, result);
-  else db.results.push({ id: uid(), groupId, studentId, itemKey: key, date, ...result });
+  else target.results.push({ id: uid(), groupId, studentId, itemKey: key, date, ...result });
+  return !!same;
 }
 
 function renderStudentList(g) {
@@ -4098,6 +4193,183 @@ async function shareBackupFile() {
   toast('已下载备份，请发到微信收藏或文件传输助手');
 }
 
+const MOCK_EXAM_ITEMS = {
+  power: ['力量类', [[/引体向上/, 'pullup'], [/仰卧起坐/, 'situp'], [/实心球/, 'shot']]],
+  jump: ['跳跃类', [[/跳绳/, 'rope'], [/立定跳远/, 'longjump']]],
+  ball: ['大球类', [[/篮球运球/, 'basketball'], [/足球运球/, 'football'], [/排球垫球/, 'volleyball']]],
+  special: ['特色类', [[/^(?:100米)?游泳$/, 'swim']]],
+};
+
+function mockExamValue(key, raw) {
+  const text = MockExam.clean(raw);
+  if (!text || /^(?:[-—–/]+|缺考|未考)$/.test(text)) return null;
+  const item = ITEMS[key];
+  if (key === 'longjump') {
+    // 表中是米，应用内部的距离记录和 WZ 评分阈值也使用米。
+    return parseLongjump(text, true).value ?? NaN;
+  }
+  if (item.type === 'time') {
+    const parts = /^(\d+)\s*['’′‘:]\s*(\d{1,2}(?:\.\d+)?)\s*['"”″]?$/.exec(text);
+    if (parts) return Number(parts[2]) < 60 ? Number(parts[1]) * 60 + Number(parts[2]) : NaN;
+    // Excel 数值型时间用一天的小数表示。
+    if (typeof raw === 'number' && raw > 0 && raw < 1) return Math.round(raw * 864000) / 10;
+  }
+  const value = /^\d+(?:\.\d+)?$/.test(text) ? Number(text) : NaN;
+  if (item.type === 'int' || key === 'shot') return Number.isInteger(value) && (key !== 'shot' || value <= 10) ? value : NaN;
+  return value;
+}
+
+function stageMockExam(base, sourceRows, selected, date) {
+  const next = { ...base, groups: base.groups.slice(), students: base.students.slice(), results: base.results.map(r => ({ ...r })) };
+  const totals = { classes: 0, matched: 0, created: 0, results: 0, absent: 0, updated: 0 };
+  const classIds = new Map();
+  const seen = new Set();
+  for (const { fields, rowNumber, classKey } of sourceRows) {
+    if (!selected.has(classKey)) continue;
+    const groupName = String(fields['班级']).trim();
+    const name = String(fields['姓名']).trim();
+    const gender = MockExam.clean(fields['性别']);
+    const fail = message => { throw new Error(`表格第 ${rowNumber} 行：${message}`); };
+    if (gender !== '男' && gender !== '女') fail('性别应为男或女');
+    const identity = JSON.stringify([classKey, name]);
+    if (seen.has(identity)) fail('表内同班同名，无法安全区分');
+    seen.add(identity);
+    if (!classIds.has(classKey)) {
+      const matches = next.groups.filter(g => g.type === '班级' && MockExam.classKey(g.name) === classKey);
+      if (matches.length > 1) fail('本机有多个同名班级，请先区分班级');
+      const grade = GRADES.find(g => classKey.startsWith(g[0])) || '';
+      const group = matches[0] || { id: uid(), name: groupName, grade, type: '班级', note: '', choices: null, createdAt: Date.now() };
+      if (!matches.length) next.groups.push(group);
+      classIds.set(classKey, group.id);
+    }
+    const groupId = classIds.get(classKey);
+    const matches = next.students.filter(s => s.name === name && s.groupIds.includes(groupId));
+    if (matches.length > 1) fail('本机该班有多名同名学生，无法安全区分');
+    const existing = matches[0];
+    if (existing?.gender && existing.gender !== gender) fail('性别与本机同名学生不一致，请核对名单');
+    const choices = {};
+    const values = [];
+    function record(key, raw, label) {
+      const value = mockExamValue(key, raw);
+      if (value === null) return;
+      if (!Number.isFinite(value) || (value === 0 && (ITEMS[key].better === 'low'))) fail(`${label}无效`);
+      values.push([key, value]);
+    }
+    for (const [category, [label, mappings]] of Object.entries(MOCK_EXAM_ITEMS)) {
+      const item = MockExam.clean(fields[label]);
+      const key = mappings.find(([pattern]) => pattern.test(item))?.[1] ?? null;
+      if (item && !key) fail(`${label}项目无法识别`);
+      choices[category] = key;
+      const raw = fields[label + '成绩'];
+      if (!key || !MockExam.clean(raw) || /^(?:[-—–/]+|缺考|未考)$/.test(MockExam.clean(raw))) continue;
+      if (key === 'shot' && !MockExam.clean(fields['力量类得分'])) fail('实心球有成绩但缺少力量类得分');
+      record(key, key === 'shot' ? fields['力量类得分'] : raw, label + (key === 'shot' ? '得分' : '成绩'));
+    }
+    const endurance = MockExam.clean(fields['耐力类']);
+    const runKey = /^1000米(?:跑)?$/.test(endurance) ? 'run1000' : /^800米(?:跑)?$/.test(endurance) ? 'run800' : null;
+    if (endurance && !runKey) fail('耐力类项目无法识别');
+    if (runKey) record(runKey, fields['耐力类成绩'], '耐力类成绩');
+    const student = existing ? { ...existing, gender, choices }
+      : { id: uid(), name, gender, sno: '', groupIds: [groupId], choices, createdAt: Date.now() };
+    if (existing) next.students[next.students.indexOf(existing)] = student;
+    else next.students.push(student);
+    totals[existing ? 'matched' : 'created']++;
+    totals.results += values.length;
+    if (!values.length) totals.absent++;
+    for (const [key, value] of values) {
+      if (addResult(groupId, student.id, key, value, date, next)) totals.updated++;
+    }
+  }
+  totals.classes = classIds.size;
+  return { next, totals };
+}
+
+function openMockExam() {
+  openSheet(`
+    <div class="sheet-head"><h3>导入模拟考成绩（Excel）</h3><button class="sheet-close" data-close>${icon('x')}</button></div>
+    <label for="mockFile">选择本机模拟考成绩表</label>
+    <input id="mockFile" type="file" accept=".xls,.xlsx" />
+    <p class="small muted">选择班级和考试日期后预览。同班、同学生、同项目、同日期的成绩会更新。</p>
+    <div id="mockForm" aria-live="polite"></div>
+  `);
+  const input = $('#mockFile');
+  const form = $('#mockForm');
+  let request = 0;
+  input.addEventListener('change', async () => {
+    const current = ++request;
+    const file = input.files[0];
+    form.textContent = file ? '正在读取成绩表…' : '';
+    if (!file) return;
+    try {
+      const bytes = new Uint8Array(await file.arrayBuffer());
+      if (!form.isConnected || request !== current) return;
+      const rows = MockExam.read(window.XLSX, bytes);
+      const names = new Map(rows.map(r => [r.classKey, r.fields['班级']]));
+      form.innerHTML = `
+        <fieldset class="transfer-block"><legend>导入班级</legend>
+          ${Array.from(names).sort(([a], [b]) => a.localeCompare(b, 'zh-Hans-CN', { numeric: true })).map(([key, name]) =>
+            `<label style="display:block"><input type="checkbox" name="mockClass" value="${esc(key)}" ${MockExam.defaultClasses.includes(key) ? 'checked' : ''}> ${esc(name)}</label>`).join('')}
+        </fieldset>
+        <label for="mockDate">本次模拟考日期</label>
+        <input id="mockDate" type="date" required>
+        <p class="small muted" id="mockDateHint"></p>
+        <button class="btn primary" id="mockPreview">预览导入</button>
+        <div id="mockSummary"></div>`;
+      const dateInput = $('#mockDate');
+      const summary = $('#mockSummary');
+      const selection = () => new Set($$('input[name="mockClass"]:checked', form).map(el => el.value));
+      function setDefaultDate() {
+        const selected = selection();
+        const dates = [...new Set(rows.filter(r => selected.has(r.classKey)).map(r => r.fields['考试日期'])
+          .filter(value => MockExam.clean(value)).map(MockExam.dateOf))];
+        const needsReview = dates.length > 1 || dates.includes('');
+        dateInput.value = needsReview ? '' : dates[0] || localISO();
+        $('#mockDateHint').textContent = needsReview ? '所选班级有多个考试日期或日期格式无法识别，请指定本次导入使用的日期。'
+          : dates.length ? '已采用表内考试日期。' : '表内考试日期为空，已填今天。';
+      }
+      setDefaultDate();
+      form.onchange = event => {
+        if (event.target.name === 'mockClass') setDefaultDate();
+        summary.textContent = '';
+      };
+      $('#mockPreview').addEventListener('click', () => {
+        const selected = selection();
+        if (!selected.size) { summary.textContent = '请至少勾选一个班级。'; return; }
+        if (!dateInput.reportValidity() || !MockExam.dateOf(dateInput.value)) return;
+        const date = dateInput.value;
+        try {
+          if (!storageOK) throw new Error('浏览器本机存储不可用。');
+          if (localStorage.getItem(STORE_KEY) !== lastStoredDB) throw new Error('本机存储已变化或无法读取，请刷新应用后再导入。');
+          const { totals } = stageMockExam(db, rows, selected, date);
+          summary.innerHTML = `<p>班级 ${totals.classes} 个 · 匹配已有学生 ${totals.matched} 人 · 新建学生 ${totals.created} 人</p>
+            <p>有效成绩 ${totals.results} 条（同日更新 ${totals.updated} 条） · 全项缺考跳过成绩 ${totals.absent} 人</p>
+            <button class="btn primary" id="mockConfirm">确认导入</button>`;
+          $('#mockConfirm').addEventListener('click', () => {
+            try {
+              if (localStorage.getItem(STORE_KEY) !== lastStoredDB) throw new Error('本机存储已变化，请刷新应用后再导入。');
+              const before = db;
+              const { next, totals: currentTotals } = stageMockExam(db, rows, selected, date);
+              if (JSON.stringify(currentTotals) !== JSON.stringify(totals)) {
+                summary.textContent = '本机数据已变化，请重新预览。';
+                return;
+              }
+              db = next;
+              if (!persist()) {
+                db = before;
+                toast('导入未保存，已保留原数据', 'err');
+                return;
+              }
+              closeSheet();
+              render();
+              toast(`已导入 ${totals.matched + totals.created} 名学生、${totals.results} 条成绩`);
+            } catch (error) { summary.textContent = error.message; }
+          });
+        } catch (error) { summary.textContent = error.message; }
+      });
+    } catch (error) { form.textContent = error.message; }
+  });
+}
+
 function openTransfer() {
   const groups = db.groups.length;
   const students = db.students.length;
@@ -4123,6 +4395,9 @@ function openTransfer() {
         <button class="btn ghost sm" id="trPaste">${icon('clipboard')}粘贴迁移码</button>
       </div>
     </div>
+    <div class="transfer-block">
+      <button class="btn soft sm" id="trMockExam">${icon('upload')}导入模拟考成绩（Excel）</button>
+    </div>
     <p class="small muted">当前 ${groups} 个班 · ${students} 名学生 · 上次备份：${backupTimeText()}</p>
     <p class="small muted" style="margin-top:6px">迁移码是一段文字，包含学生姓名，只发给自己，不要发群。</p>
     <div class="sheet-foot"><button class="btn primary" data-close>完成</button></div>
@@ -4132,6 +4407,7 @@ function openTransfer() {
   $('#trJson').addEventListener('click', exportBackup);
   $('#trImport').addEventListener('click', importBackup);
   $('#trPaste').addEventListener('click', openRestoreCode);
+  $('#trMockExam').addEventListener('click', openMockExam);
 }
 
 async function openTransferCode() {
