@@ -445,12 +445,10 @@ input, textarea { scroll-margin-top: 70px; scroll-margin-bottom: 150px; }
 .sc-chip { font-size: 10.5px; padding: 2px 6px; border-radius: 6px; background: var(--bg-soft); color: var(--ink-2); }
 .sc-chip.low { background: var(--card); color: var(--red); }
 .sc-weak { margin-top: 6px; font-size: 11.5px; color: var(--muted); }
-.sc-weak b { color: var(--red); font-weight: 600; }
+.sc-weak b { color: var(--ink-2); font-weight: 600; }
+.sc-weak.low b { color: var(--red); }
 
 .focus-card { padding: 12px; margin-bottom: 12px; }
-.focus-head { display: flex; align-items: center; justify-content: space-between; margin-bottom: 8px; }
-.focus-head h3 { font-size: 14px; }
-.focus-item-select { height: 32px; font-size: 12px; padding: 0 6px; }
 .focus-row { display: flex; align-items: center; gap: 8px; padding: 6px 0; border-top: 1px solid var(--line); font-size: 13px; }
 .focus-row .fr-name { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .focus-row .fr-val { color: var(--muted); font-size: 12px; font-variant-numeric: tabular-nums; }
@@ -825,7 +823,7 @@ button:focus-visible, summary:focus-visible { outline: 2px solid var(--brand); o
 
 button, select, input:not([type="checkbox"]):not([type="radio"]):not([type="hidden"]), textarea { min-height: 44px; }
 select, option, input:not([type="checkbox"]):not([type="radio"]), textarea { color: var(--ink); accent-color: var(--brand); }
-select, option, .field input, .field textarea, .er-input, .date-input, .focus-item-select {
+select, option, .field input, .field textarea, .er-input, .date-input {
   background: var(--bg-soft); border-color: var(--inset-line);
 }
 option { background: var(--option); }
@@ -2608,23 +2606,28 @@ function entryItemProgress(students, key) {
   return `${students.filter(s => entryResult(s.id, key)).length}/${students.length}`;
 }
 
-function openEntryItems() {
+function focusItemKey(gid) {
+  return state.test.focus || classExamKeys(gid)[0] || state.test.item || ENTRY_ORDER[0];
+}
+
+function openTestItemPicker(forFocus = false) {
   const g = groupById(state.test.groupId);
   if (!g) return;
+  const currentItem = forFocus ? focusItemKey(g.id) : state.test.item;
   // 录入结果已在行内反馈，切项目时让提示浮层避开网格。
   $('#toast').classList.remove('show');
   openSheet(`
-    <div class="sheet-head"><h3>选择录入项目</h3><button class="sheet-close" data-close aria-label="关闭">${icon('x')}</button></div>
+    <div class="sheet-head"><h3>${forFocus ? '选择重点关注项目' : '选择录入项目'}</h3><button class="sheet-close" data-close aria-label="关闭">${icon('x')}</button></div>
     ${ENTRY_ITEM_GROUPS.map(([category, items]) => `
       <section class="entry-item-category">
         <h4>${category}</h4>
         <div class="entry-item-grid">
           ${items.map(([key, label]) => {
-            const candidates = entryCandidates(g.id, key);
-            const selected = state.test.item === key;
-            const unselected = !candidates.some(s => isExamItem(s, key, g.id));
-            return `<button class="entry-item-choice${unselected ? ' no-exam' : ''}" data-action="pick-item" data-key="${key}" aria-pressed="${selected}">
-              <span>${label}</span><small aria-label="当日已录">${entryItemProgress(candidates, key)}</small>
+            const candidates = forFocus ? [] : entryCandidates(g.id, key);
+            const selected = currentItem === key;
+            const unselected = !forFocus && !candidates.some(s => isExamItem(s, key, g.id));
+            return `<button class="entry-item-choice${unselected ? ' no-exam' : ''}" data-action="${forFocus ? 'pick-focus-item' : 'pick-item'}" data-key="${key}" aria-pressed="${selected}">
+              <span>${label}</span>${forFocus ? '' : `<small aria-label="当日已录">${entryItemProgress(candidates, key)}</small>`}
             </button>`;
           }).join('')}
         </div>
@@ -2857,6 +2860,24 @@ function addResult(groupId, studentId, key, value, date, target = db) {
   return !!same;
 }
 
+const FOCUS_SCORE_LIMIT = 9;
+
+function focusResults(cards, key, numbers) {
+  const measured = cards.flatMap(c => {
+    const row = c.rows.find(r => r.key === key) || c.others.find(r => r.key === key);
+    return row?.latest && Number.isFinite(row.latest.value) && Number.isFinite(row.score)
+      ? [{ ...row, name: c.s.name, number: Number(numbers[c.s.id]) }] : [];
+  });
+  const lowerIsBetter = ITEMS[key].better === 'low';
+  const rows = measured.filter(r => r.score < FOCUS_SCORE_LIMIT).sort((a, b) => {
+    // 立定跳远按米记录的距离和旧版直接记录的得分无法比较原始数值。
+    const typeOrder = (a.latest.valueType || '').localeCompare(b.latest.valueType || '');
+    const rawOrder = lowerIsBetter ? b.latest.value - a.latest.value : a.latest.value - b.latest.value;
+    return a.score - b.score || typeOrder || rawOrder || a.number - b.number;
+  }).slice(0, 5);
+  return { rows, measured: measured.length };
+}
+
 function renderStudentList(g) {
   const cards = classCards(g.id);
   const numbers = classNumbers(g.id);
@@ -2867,27 +2888,21 @@ function renderStudentList(g) {
   const avg = complete.length ? complete.reduce((a, c) => a + c.total, 0) / complete.length : 0;
   const unset = cards.filter(c => !c.configured).length;
   const byName = (a, b) => a.s.name.localeCompare(b.s.name, 'zh-Hans-CN');
+  const byNumber = (a, b) => Number(numbers[a.s.id]) - Number(numbers[b.s.id]);
   const order = cards.slice().sort((a, b) => {
-    if (state.test.sort === 'number') return Number(numbers[a.s.id]) - Number(numbers[b.s.id]);
+    if (state.test.sort === 'number') return byNumber(a, b);
     if (state.test.sort === 'name') return byName(a, b);
-    return Number(b.configured) - Number(a.configured) || b.total - a.total || byName(a, b);
+    const measuredOrder = Number(b.configured && b.measured > 0) - Number(a.configured && a.measured > 0);
+    return measuredOrder || (state.test.sort === 'high' ? b.total - a.total : a.total - b.total) || byNumber(a, b);
   });
-  const keys = classExamKeys(g.id);
-  const focusKey = keys.includes(state.test.focus) ? state.test.focus : keys[0];
-  const focusList = focusKey ? cards
-    .filter(c => c.rows.some(r => r.key === focusKey && r.latest))
-    .map(c => {
-      const row = c.rows.find(r => r.key === focusKey);
-      return { name: c.s.name, latest: row.latest, score: row.score };
-    })
-    .sort((a, b) => a.score - b.score)
-    .slice(0, 5) : [];
+  const focusKey = focusItemKey(g.id);
+  const focus = focusResults(cards, focusKey, numbers);
 
   const missingGender = cards.filter(c => !c.s.gender).length;
   return `
     <div class="student-list-controls">
       <div class="chipbar">
-        ${[['total', '按总分'], ['number', '按序号'], ['name', '按姓名']].map(([sort, label]) =>
+        ${[['total', '总分低→高'], ['high', '总分高→低'], ['number', '按序号'], ['name', '按姓名']].map(([sort, label]) =>
           `<button class="chip ${state.test.sort === sort ? 'active' : ''}" data-action="sort-students" data-sort="${sort}" aria-pressed="${state.test.sort === sort}">${label}</button>`).join('')}
       </div>
       <div class="chipbar">
@@ -2908,19 +2923,17 @@ function renderStudentList(g) {
       <div class="ts-item"><b>${complete.length ? avg.toFixed(1) : '—'}</b><span>平均总分</span></div>
       <div class="ts-item"><b>${unset}</b><span>未设置</span></div>
     </div>
-    ${focusKey ? `<div class="card focus-card">
-      <div class="focus-head">
-        <h3>重点关注（${ITEMS[focusKey].short}）</h3>
-        <select class="focus-item-select" data-sel="focus-item">
-          ${keys.map(k => `<option value="${k}" ${k === focusKey ? 'selected' : ''}>${ITEMS[k].short}</option>`).join('')}
-        </select>
-      </div>
-      ${focusList.length ? focusList.map(f => `<div class="focus-row">
+    <section class="card focus-card">
+      <button class="entry-item-switch focus-item-switch" data-action="open-focus-items" aria-haspopup="dialog">
+        <strong>重点关注 · ${ITEMS[focusKey].short}</strong>
+        <span>切换项目 <span aria-hidden="true">▾</span></span>
+      </button>
+      ${focus.rows.length ? focus.rows.map(f => `<div class="focus-row">
         <span class="fr-name">${esc(f.name)}</span>
         <span class="fr-val">${resultValue(f.latest)}</span>
         <span class="fr-score">${fmtScore(f.score)}</span>
-      </div>`).join('') : '<div class="entry-hint">还没有这个项目的成绩。</div>'}
-    </div>` : ''}
+      </div>`).join('') : `<div class="entry-hint">${focus.measured ? '本项目已测学生均 ≥ 9 分，暂无重点关注' : '还没有这个项目的成绩。'}</div>`}
+    </section>
     </div>
     <div id="testStudentList">
       ${order.map(c => studentCardHTML(c, g.id, numbers[c.s.id], warnedIds.has(c.s.id))).join('')}
@@ -2964,9 +2977,9 @@ function studentCardHTML(c, gid, no, warning) {
   const weak = c.missing.length
     ? `<div class="sc-weak">待测：${c.missing.map(r => r.item.short).join('、')}</div>`
     : (c.weakest
-      ? (c.weakestAll.length >= 3
-        ? `<div class="sc-weak">四项较均衡：<b>均 ${fmtScore(c.weakest.score)} 分</b></div>`
-        : `<div class="sc-weak">短板：<b>${c.weakestAll.map(r => r.item.short).join('、')}（${fmtScore(c.weakest.score)} 分）</b></div>`)
+      ? (c.weakestAll.length === c.rows.length
+        ? `<div class="sc-weak${c.weakest.score < FOCUS_SCORE_LIMIT ? ' low' : ''}">四项较均衡：<b>均 ${fmtScore(c.weakest.score)} 分</b></div>`
+        : `<div class="sc-weak${c.weakest.score < FOCUS_SCORE_LIMIT ? ' low' : ''}">短板：<b>${c.weakestAll.map(r => r.item.short).join('、')}（${fmtScore(c.weakest.score)} 分）</b></div>`)
       : '');
   return `<button class="stu-card" ${attributes}>
     <div class="sc-top">
@@ -5062,7 +5075,15 @@ function handleAction(action, ds, el) {
     case 'copy-absence': copyAbsence(); break;
 
     case 'test-tab': state.test.tab = ds.tab; render(); break;
-    case 'open-entry-items': openEntryItems(); break;
+    case 'open-entry-items': openTestItemPicker(); break;
+    case 'open-focus-items': openTestItemPicker(true); break;
+    case 'pick-focus-item':
+      if (!ITEM_KEYS.includes(ds.key)) break;
+      state.test.focus = ds.key;
+      closeSheet();
+      render();
+      $('.focus-item-switch')?.focus({ preventScroll: true });
+      break;
     case 'pick-item':
       if (!ITEM_KEYS.includes(ds.key)) break;
       state.test.item = ds.key;
@@ -5201,9 +5222,6 @@ function bindEvents() {
     } else if (sel === 'test-date') {
       if (!v) return;
       state.test.date = v;
-      render();
-    } else if (sel === 'focus-item') {
-      state.test.focus = v;
       render();
     }
   });
