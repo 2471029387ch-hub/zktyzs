@@ -1,9 +1,9 @@
 <!doctype html>
-<html lang="zh-CN" data-theme="dark">
+<html lang="zh-CN" data-theme="light">
 <head>
 <meta charset="utf-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
-<meta name="theme-color" content="#0B0C0E" />
+<meta name="theme-color" content="#eef3f9" />
 <meta name="format-detection" content="telephone=no" />
 <meta name="mobile-web-app-capable" content="yes" />
 <meta name="apple-mobile-web-app-capable" content="yes" />
@@ -19,23 +19,30 @@
 
 :root {
   color-scheme: dark;
-  --bg: #0B0C0E;
-  --card: #141518;
-  --bg-soft: #1B1D22;
-  --pill: #181A1F;
-  --selected: #23262E;
+  --bg: #0A101C;
+  --card: rgba(20, 24, 34, .68);
+  --bg-soft: rgba(31, 42, 61, .76);
+  --pill: #182236;
+  --selected: #253552;
   --ink: #F5F7FA;
   --ink-2: #A1A7B3;
   --muted: #939BAA;
   --weak: #6B7280;
-  --line: rgba(255, 255, 255, .08);
-  --inset-line: rgba(255, 255, 255, .06);
+  --line: rgba(255, 255, 255, .10);
+  --inset-line: rgba(148, 163, 184, .18);
   --line-strong: rgba(255, 255, 255, .16);
-  --chrome: rgba(11, 12, 14, .88);
-  --brand: #22C55E;
-  --brand-2: #1EB455;
-  --brand-soft: rgba(34, 197, 94, .12);
-  --on-brand: #07160C;
+  --chrome: rgba(20, 24, 34, .68);
+  --brand: #3B82F6;
+  --brand-2: #60A5FA;
+  --brand-bright: #93C5FD;
+  --brand-soft: rgba(59, 130, 246, .16);
+  --on-brand: #071326;
+  --glass-edge: rgba(255, 255, 255, .10);
+  --glass-shadow: 0 10px 30px -20px rgba(0, 0, 0, .55), inset 0 1px 0 rgba(255, 255, 255, .06);
+  --focus-ring: rgba(59, 130, 246, .22);
+  --option: #1B263A;
+  --canvas: radial-gradient(680px 440px at 14% 4%, rgba(37, 99, 235, .20), transparent 65%),
+    radial-gradient(560px 400px at 92% 32%, rgba(79, 70, 229, .15), transparent 65%), var(--bg);
   --amber: #F59E0B;
   --blue: #60A5FA;
   --violet: #A78BFA;
@@ -52,27 +59,35 @@
 
 :root[data-theme="light"] {
   color-scheme: light;
-  --bg: #F5F6F8;
-  --card: #FFFFFF;
-  --bg-soft: #F1F3F6;
-  --pill: #F0F2F5;
-  --selected: #E7EBF0;
+  --bg: #EEF3F9;
+  --card: rgba(255, 255, 255, .62);
+  --bg-soft: rgba(241, 245, 249, .68);
+  --pill: rgba(248, 250, 252, .72);
+  --selected: rgba(37, 99, 235, .10);
   --ink: #0F172A;
   --ink-2: #475569;
   --muted: #536174;
   --weak: #64748B;
-  --line: #E6E8EC;
-  --inset-line: #E6E8EC;
-  --line-strong: #CDD3DC;
-  --chrome: rgba(245, 246, 248, .94);
-  --brand: #0F766E;
-  --brand-2: #0B5E58;
-  --brand-soft: rgba(15, 118, 110, .09);
+  --line: rgba(148, 163, 184, .22);
+  --inset-line: rgba(148, 163, 184, .22);
+  --line-strong: rgba(100, 116, 139, .36);
+  --chrome: rgba(255, 255, 255, .62);
+  --brand: #2563EB;
+  --brand-2: #1D4ED8;
+  --brand-bright: #3B82F6;
+  --brand-soft: rgba(37, 99, 235, .10);
   --on-brand: #FFFFFF;
-  --amber: #92400E;
-  --blue: #1D4ED8;
-  --violet: #6D28D9;
-  --red: #B91C1C;
+  --glass-edge: rgba(255, 255, 255, .82);
+  --glass-shadow: 0 10px 30px -20px rgba(15, 23, 42, .22), inset 0 1px 0 rgba(255, 255, 255, .92);
+  --focus-ring: rgba(37, 99, 235, .13);
+  --option: #F7FAFF;
+  --canvas: radial-gradient(680px 420px at 12% 4%, rgba(147, 197, 253, .34) 0%, transparent 62%),
+    radial-gradient(560px 400px at 92% 18%, rgba(199, 210, 254, .30) 0%, transparent 58%),
+    radial-gradient(640px 460px at 50% 96%, rgba(186, 230, 253, .26) 0%, transparent 64%), var(--bg);
+  --amber: #D97706;
+  --blue: #4F46E5;
+  --violet: #7C3AED;
+  --red: #DC2626;
   --red-soft: rgba(185, 28, 28, .07);
   --amber-line: rgba(146, 64, 14, .24);
 }
@@ -83,7 +98,8 @@ body {
   margin: 0;
   min-height: 100vh;
   color: var(--ink);
-  background: var(--bg);
+  background: var(--canvas);
+  background-attachment: fixed;
   font-variant-numeric: tabular-nums;
   font-family: "PingFang SC", "HarmonyOS Sans SC", "Hiragino Sans GB", "Microsoft YaHei", system-ui, -apple-system, sans-serif;
   font-size: 15px;
@@ -188,8 +204,6 @@ body.no-bar #app { padding-bottom: calc(var(--tab-h) + env(safe-area-inset-botto
 /* ---------------- 横向滚动条 ---------------- */
 .chipbar { display: flex; gap: 6px; overflow-x: auto; padding: 2px 2px 8px; scrollbar-width: none; }
 .chipbar::-webkit-scrollbar { display: none; }
-.chipbar.entry-items { flex-wrap: nowrap; }
-.entry-items .chip { height: 40px; }
 .chip {
   flex: none; height: 34px; padding: 0 12px;
   display: inline-flex; align-items: center; gap: 5px;
@@ -780,10 +794,12 @@ button:focus-visible, summary:focus-visible { outline: 2px solid var(--brand); o
 .roster-result .badge { margin-inline-start: 8px; }
 
 /* 仪表盘的共用表面与状态 */
-.appbar, .tabbar, .actionbar {
-  background: var(--chrome);
-  backdrop-filter: blur(14px);
-  -webkit-backdrop-filter: blur(14px);
+.card, .att-tile, .att-tile[class*="st-"], .stu-card, .sheet, .appbar, .tabbar, .actionbar, .entry-item-switch, .entry-list {
+  background: var(--card);
+  border-color: var(--glass-edge);
+  box-shadow: var(--glass-shadow);
+  backdrop-filter: blur(20px) saturate(165%);
+  -webkit-backdrop-filter: blur(20px) saturate(165%);
 }
 .appbar-in { height: 48px; }
 .appbar-title { line-height: 1.25; }
@@ -794,14 +810,14 @@ button:focus-visible, summary:focus-visible { outline: 2px solid var(--brand); o
 .tab { color: var(--muted); }
 .tab svg, .tab.active svg { stroke-width: 1.6; }
 .tab:not(.active) svg { color: var(--weak); }
-.tab.active { color: var(--ink); }
+.tab.active { color: var(--brand); }
 .tab.active svg { color: var(--brand); }
 .btn.primary, .att-tools .is-complete { color: var(--on-brand); }
 .btn.ghost { background: var(--card); border-color: var(--line); }
 .btn.soft { border-color: var(--line); }
 .btn.danger { border-color: var(--red-soft); }
 .seg button.active, .chip.active, .chip[class*="att-"].active, .pick-tab.active {
-  background: var(--selected); color: var(--ink); border-color: var(--line-strong);
+  background: var(--selected); color: var(--ink); border-color: var(--focus-ring);
 }
 .seg button { border: 1px solid transparent; }
 .chip, .pick-tab { background: var(--pill); border-color: var(--inset-line); border-radius: 999px; }
@@ -812,17 +828,21 @@ select, option, input:not([type="checkbox"]):not([type="radio"]), textarea { col
 select, option, .field input, .field textarea, .er-input, .date-input, .focus-item-select {
   background: var(--bg-soft); border-color: var(--inset-line);
 }
+option { background: var(--option); }
 .search-box input { background: transparent; }
 .field input:focus, .field select:focus, .field textarea:focus, .er-input:focus, .sel:focus, .date-input:focus {
-  background: var(--bg-soft); border-color: var(--brand);
+  background: color-mix(in srgb, var(--option) 83%, transparent); border-color: var(--brand);
+  box-shadow: 0 0 0 3px var(--focus-ring);
 }
+.search-box:focus-within { border-color: var(--brand); box-shadow: 0 0 0 3px var(--focus-ring); }
 input::placeholder, textarea::placeholder { color: var(--muted); opacity: 1; }
 input[type="checkbox"], input[type="radio"] { accent-color: var(--brand); }
 .er-input.bad { border-color: var(--red); background: var(--red-soft); }
-.sheet { background: var(--card); border: 1px solid var(--line); }
+.sheet { border: 1px solid var(--glass-edge); }
 .sheet-foot { flex-wrap: wrap; }
 .sheet-foot .btn { min-width: max-content; }
-.sheet-wrap { background: rgba(0, 0, 0, .56); }
+.sheet-wrap { background: rgba(6, 12, 24, .50); }
+:root[data-theme="light"] .sheet-wrap { background: rgba(71, 94, 132, .30); }
 .toast { background: var(--card); border: 1px solid var(--line-strong); color: var(--ink); }
 .toast.err { border-color: var(--red); color: var(--red); }
 
@@ -856,7 +876,7 @@ input[type="checkbox"], input[type="radio"] { accent-color: var(--brand); }
 .att-tile .nm { max-width: 100%; padding-right: 43px; font-size: 15px; overflow-wrap: anywhere; }
 .att-tile .sn, .sc-no { color: var(--muted); font: 11px var(--metric-font); }
 .att-tile .tag { background: none; font-size: 10px; padding: 1px 0; }
-.att-tile.st-present .tag { color: var(--muted); }
+.att-tile.st-present .tag { color: var(--brand); }
 .att-tile.st-leave, .att-tile.st-excused, .att-tile.st-absent { border-color: color-mix(in srgb, var(--st) 38%, var(--line)); }
 .status-pick, .status-pick.active, .pick-item { background: var(--bg-soft); }
 .status-pick.active { border-color: var(--status-color, var(--brand)); }
@@ -886,6 +906,27 @@ input[type="checkbox"], input[type="radio"] { accent-color: var(--brand); }
 .chart-dot.latest { stroke-width: 2.5; }
 .chart-wrap { background: var(--bg-soft); border-color: var(--inset-line); }
 
+.test-filterbar { margin-bottom: 6px; }
+.entry-item-switch {
+  width: 100%; min-height: 44px; display: flex; align-items: center; gap: 9px;
+  padding: 0 12px; margin-bottom: 6px; border: 1px solid var(--glass-edge);
+  border-radius: 999px; text-align: left; cursor: pointer;
+}
+.entry-item-switch strong { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.entry-item-switch small, .entry-item-choice small { flex: none; color: var(--muted); font: 11px var(--metric-font); }
+.entry-item-switch > span { margin-left: auto; flex: none; color: var(--brand); font-size: 12px; font-weight: 600; }
+.entry-filters { flex-wrap: wrap; padding-block: 0 6px; }
+.entry-item-category + .entry-item-category { margin-top: 7px; }
+.entry-item-category h4 { color: var(--ink-2); font-size: 11px; margin: 0 0 3px 2px; }
+.entry-item-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 5px; }
+.entry-item-choice {
+  min-width: 0; display: grid; align-content: center; justify-items: start; gap: 1px;
+  padding: 3px 7px; text-align: left; border: 1px solid var(--inset-line);
+  border-radius: 10px; background: var(--bg-soft); font-size: 12px; font-weight: 600; cursor: pointer;
+}
+.entry-item-choice.no-exam { color: var(--muted); }
+.entry-item-choice[aria-pressed="true"] { border-color: var(--brand); background: var(--brand-soft); color: var(--ink); }
+
 </style>
 <link rel="manifest" href="./manifest.json" />
 <link rel="icon" type="image/svg+xml" href="./icon.svg" />
@@ -900,7 +941,7 @@ input[type="checkbox"], input[type="radio"] { accent-color: var(--brand); }
       <small id="pageSub"></small>
     </div>
     <div class="appbar-actions">
-    <button class="icon-btn" data-action="toggle-theme" aria-label="切换至日间主题"></button>
+    <button class="icon-btn" data-action="toggle-theme" aria-label="切换至暗黑主题"></button>
     <button class="icon-btn" data-action="open-settings" aria-label="设置">
       <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
         <path d="M4 7h9" /><path d="M17 7h3" /><path d="M4 12h4" /><path d="M12 12h8" /><path d="M4 17h7" /><path d="M15 17h5" />
@@ -1065,6 +1106,14 @@ const ITEMS = {
 };
 const ITEM_KEYS = Object.keys(ITEMS);
 const ENTRY_ORDER = ['run1000', 'run800', 'shot', 'pullup', 'situp', 'longjump', 'rope', 'football', 'basketball', 'volleyball', 'swim'];
+const ENTRY_ITEM_GROUPS = [
+  ['耐力必考', [['run1000', '1000米（男）'], ['run800', '800米（女）']]],
+  ['力量类', [['pullup', '引体向上'], ['situp', '仰卧起坐'], ['shot', '实心球']]],
+  ['跳跃类', [['rope', '跳绳'], ['longjump', '立定跳远']]],
+  ['球类', [['basketball', '篮球'], ['football', '足球'], ['volleyball', '排球']]],
+  ['特色类', [['swim', '游泳']]],
+];
+const THEME_VERSION = 2;
 
 const CATS = [
   { key: 'power', name: '力量类', items: ['shot', 'pullup', 'situp'] },
@@ -1293,7 +1342,7 @@ function storageAvailable() {
 }
 const storageOK = storageAvailable();
 function emptyDB() {
-  return { version: 2, groups: [], students: [], attendance: [], results: [], timetable: [], settings: { lastBackupAt: 0, directScore: true, integerScore: true, warnItem: 8, warnTotal: 36, theme: 'dark' } };
+  return { version: 2, groups: [], students: [], attendance: [], results: [], timetable: [], settings: { lastBackupAt: 0, directScore: true, integerScore: true, warnItem: 8, warnTotal: 36, theme: 'light', themeVersion: THEME_VERSION } };
 }
 
 function reasonStatus(status) {
@@ -1376,7 +1425,7 @@ function normalizeDB(d) {
     title: e.title || '',
   })).filter(e => e.weekday >= 1 && e.weekday <= 7 && gids.has(e.groupId) && e.start && e.end);
   out.settings.lastBackupAt = (d.settings && d.settings.lastBackupAt) || 0;
-  out.settings.theme = d.settings?.theme === 'light' ? 'light' : 'dark';
+  if (d.settings?.themeVersion === THEME_VERSION && d.settings.theme === 'dark') out.settings.theme = 'dark';
   const wi = Number(d.settings?.warnItem ?? 8);
   const wt = Number(d.settings?.warnTotal ?? 36);
   out.settings.warnItem = Number.isFinite(wi) ? clamp(wi, 0, 10) : 8;
@@ -1754,7 +1803,7 @@ function emptyAtt() {
   return { groupId: null, date: localISO(), period: '体育课', key: '', records: {}, notes: {}, status: 'present', sessionId: null, dirty: false, manual: false, slot: null, query: '' };
 }
 function emptyTest() {
-  return { groupId: null, date: localISO(), item: 'run1000', tab: 'entry', filter: 'all', sort: 'total', focus: null, query: '', studentQuery: '', warningsOnly: false };
+  return { groupId: null, date: localISO(), item: null, tab: 'entry', filter: 'all', sort: 'total', focus: null, query: '', studentQuery: '', warningsOnly: false };
 }
 const state = {
   view: 'attendance',
@@ -1779,19 +1828,12 @@ function render() {
   updateHeader();
   const search = $('#testStudentSearch');
   if (search) filterStudentCards(search.value);
-  const itemBar = $('#itemBar');
-  const activeItem = itemBar?.querySelector('.chip.active');
-  if (activeItem) {
-    const track = itemBar.getBoundingClientRect();
-    const chip = activeItem.getBoundingClientRect();
-    if (chip.right > track.right) itemBar.scrollLeft += chip.right - track.right + 8;
-  }
 }
 
 function applyTheme() {
   const light = db.settings.theme === 'light';
   document.documentElement.dataset.theme = light ? 'light' : 'dark';
-  $('meta[name="theme-color"]').content = light ? '#F5F6F8' : '#0B0C0E';
+  $('meta[name="theme-color"]').content = light ? '#eef3f9' : '#0A101C';
   const button = $('[data-action="toggle-theme"]');
   button.setAttribute('aria-label', light ? '切换至暗黑主题' : '切换至日间主题');
   button.innerHTML = `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" aria-hidden="true">
@@ -1850,7 +1892,7 @@ function go(view) {
 }
 
 function selectTestGroup(gid) {
-  Object.assign(state.test, { groupId: gid, item: 'run1000', focus: null, query: '', studentQuery: '', warningsOnly: false });
+  Object.assign(state.test, { groupId: gid, item: null, focus: null, query: '', studentQuery: '', warningsOnly: false });
 }
 
 function showClassStudents(gid) {
@@ -2525,8 +2567,9 @@ function syncTest() {
     state.test.groupId = g ? g.id : null;
   }
   if (!state.test.groupId) return;
-  const avail = ENTRY_ORDER.filter(k => entryCandidates(state.test.groupId, k).length > 0);
-  if (!avail.includes(state.test.item)) state.test.item = avail[0] || 'run1000';
+  if (!ITEM_KEYS.includes(state.test.item)) {
+    state.test.item = ENTRY_ORDER.find(k => entryCandidates(state.test.groupId, k).length > 0) || 'run1000';
+  }
 }
 
 function renderTests() {
@@ -2535,7 +2578,7 @@ function renderTests() {
   const g = groupById(state.test.groupId);
   if (!g) return onboarding();
   return `
-    <div class="filterbar">
+    <div class="filterbar test-filterbar">
       <select class="sel" data-sel="test-group">${groupOptions(g.id)}</select>
       ${state.test.tab === 'students' ? `<button class="btn soft sm" data-action="manage-group" data-gid="${g.id}" aria-label="管理班级">管理</button>` : ''}
       <input class="date-input" type="date" data-sel="test-date" value="${state.test.date}">
@@ -2561,6 +2604,34 @@ function entryProgress(g) {
   return `${ITEMS[key].short} · 计分 ${doneExam}/${exam.length}${extra ? ` · 登记 ${extra}` : ''}`;
 }
 
+function entryItemProgress(students, key) {
+  return `${students.filter(s => entryResult(s.id, key)).length}/${students.length}`;
+}
+
+function openEntryItems() {
+  const g = groupById(state.test.groupId);
+  if (!g) return;
+  // 录入结果已在行内反馈，切项目时让提示浮层避开网格。
+  $('#toast').classList.remove('show');
+  openSheet(`
+    <div class="sheet-head"><h3>选择录入项目</h3><button class="sheet-close" data-close aria-label="关闭">${icon('x')}</button></div>
+    ${ENTRY_ITEM_GROUPS.map(([category, items]) => `
+      <section class="entry-item-category">
+        <h4>${category}</h4>
+        <div class="entry-item-grid">
+          ${items.map(([key, label]) => {
+            const candidates = entryCandidates(g.id, key);
+            const selected = state.test.item === key;
+            const unselected = !candidates.some(s => isExamItem(s, key, g.id));
+            return `<button class="entry-item-choice${unselected ? ' no-exam' : ''}" data-action="pick-item" data-key="${key}" aria-pressed="${selected}">
+              <span>${label}</span><small aria-label="当日已录">${entryItemProgress(candidates, key)}</small>
+            </button>`;
+          }).join('')}
+        </div>
+      </section>`).join('')}
+  `);
+}
+
 function renderEntry(g) {
   const key = state.test.item;
   const all = entryCandidates(g.id, key);
@@ -2574,11 +2645,6 @@ function renderEntry(g) {
     return ea - eb || String(a.name).localeCompare(String(b.name), 'zh-Hans-CN');
   });
 
-  const examScores = exam.map(s => entryResult(s.id, key)).filter(Boolean).map(b => resultScore(b, studentById(b.studentId).gender));
-  const done = examScores.length;
-  const avg = done ? examScores.reduce((a, b) => a + (b || 0), 0) / done : 0;
-  const extraDone = all.filter(s => !isExamItem(s, key, g.id) && entryResult(s.id, key)).length;
-
   const nums = classNumbers(g.id);
   const q = String(state.test.query || '').trim();
   let shownCount = 0;
@@ -2588,23 +2654,13 @@ function renderEntry(g) {
     if (!hidden) shownCount += 1;
     return entryRow(s, key, mixed && isExamItem(s, key, g.id), nums[s.id], hidden);
   }).join('');
-  const chipKeys = ENTRY_ORDER.filter(k => entryCandidates(g.id, k).length > 0);
-
   return `
-    <div class="chipbar entry-items" id="itemBar">
-      ${chipKeys.map(k => {
-        const it = ITEMS[k];
-        const cand = entryCandidates(g.id, k);
-        const filled = cand.filter(s => entryResult(s.id, k)).length;
-        return `<button class="chip ${k === key ? 'active' : ''}" data-action="pick-item" data-key="${k}">${it.short}<small>${filled}/${cand.length}</small></button>`;
-      }).join('')}
-    </div>
-    <div class="card test-summary">
-      <div class="ts-item"><b>${done}<small>/${exam.length}</small></b><span>当日中考已录</span></div>
-      <div class="ts-item"><b>${avg ? avg.toFixed(1) : '—'}</b><span>平均分</span></div>
-      <div class="ts-item"><b>${extraDone}</b><span>其他登记</span></div>
-    </div>
-    <div class="chipbar">
+    <button class="entry-item-switch" data-action="open-entry-items" aria-haspopup="dialog">
+      <strong>${ITEMS[key].name}</strong>
+      <small id="entryItemCount">已录 ${entryItemProgress(all, key)}</small>
+      <span>切换项目 <span aria-hidden="true">▾</span></span>
+    </button>
+    <div class="chipbar entry-filters">
       <button class="chip ${state.test.filter === 'all' ? 'active' : ''}" data-action="filter-entry" data-filter="all">全部 ${all.length}</button>
       <button class="chip ${state.test.filter === 'exam' ? 'active' : ''}" data-action="filter-entry" data-filter="exam">只看中考 ${exam.length}</button>
       <button class="chip ${state.test.filter === 'todo' ? 'active' : ''}" data-action="filter-entry" data-filter="todo">只看未录</button>
@@ -2692,19 +2748,8 @@ function updateEntryRow(sid, key) {
     cell.innerHTML = `本次 <b>${resultValue(current)}${points}</b>${warning ? `<strong class="er-warning">预警 · 低于 ${fmtScore(db.settings.warnItem)} 分</strong>` : ''}`;
   }
   const g = groupById(state.test.groupId);
-  const summary = $('.test-summary');
-  if (summary && g) {
-    const all = entryCandidates(g.id, key);
-    const exam = all.filter(x => isExamItem(x, key, g.id));
-    const scores = exam.map(x => entryResult(x.id, key)).filter(Boolean).map(b => resultScore(b, studentById(b.studentId).gender));
-    const avg = scores.length ? scores.reduce((a, b) => a + (b || 0), 0) / scores.length : 0;
-    const extra = all.filter(x => !isExamItem(x, key, g.id) && entryResult(x.id, key)).length;
-    const chip = $("#itemBar .chip.active small");
-    if (chip) chip.textContent = (scores.length + extra) + "/" + all.length;
-    summary.innerHTML = `<div class="ts-item"><b>${scores.length}<small>/${exam.length}</small></b><span>当日中考已录</span></div>
-      <div class="ts-item"><b>${avg ? avg.toFixed(1) : '—'}</b><span>平均分</span></div>
-      <div class="ts-item"><b>${extra}</b><span>其他登记</span></div>`;
-  }
+  const count = $('#entryItemCount');
+  if (count && g) count.textContent = `已录 ${entryItemProgress(entryCandidates(g.id, key), key)}`;
   const bar = $('.actionbar .ab-info');
   if (bar && g) bar.innerHTML = `<b>${entryProgress(g)}</b>`;
 }
@@ -5017,7 +5062,15 @@ function handleAction(action, ds, el) {
     case 'copy-absence': copyAbsence(); break;
 
     case 'test-tab': state.test.tab = ds.tab; render(); break;
-    case 'pick-item': state.test.item = ds.key; state.test.filter = 'all'; render(); break;
+    case 'open-entry-items': openEntryItems(); break;
+    case 'pick-item':
+      if (!ITEM_KEYS.includes(ds.key)) break;
+      state.test.item = ds.key;
+      state.test.filter = 'all';
+      closeSheet();
+      render();
+      $('.entry-item-switch')?.focus({ preventScroll: true });
+      break;
     case 'filter-entry': state.test.filter = ds.filter; render(); break;
     case 'save-results':
       if ($$('.er-input.bad').length) { toast('有成绩格式不对，请先修正红框', 'err'); break; }
