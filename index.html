@@ -1,9 +1,9 @@
 <!doctype html>
-<html lang="zh-CN">
+<html lang="zh-CN" data-theme="dark">
 <head>
 <meta charset="utf-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
-<meta name="theme-color" content="#F4F5F7" />
+<meta name="theme-color" content="#0B0C0E" />
 <meta name="format-detection" content="telephone=no" />
 <meta name="mobile-web-app-capable" content="yes" />
 <meta name="apple-mobile-web-app-capable" content="yes" />
@@ -18,31 +18,63 @@
 *, *::before, *::after { box-sizing: border-box; }
 
 :root {
-  --bg: #F4F5F7;
-  --bg-soft: #F1F3F5;
-  --card: #ffffff;
-  --ink: #111827;
-  --ink-2: #4B5563;
-  --muted: #6B7280;
+  color-scheme: dark;
+  --bg: #0B0C0E;
+  --card: #141518;
+  --bg-soft: #1B1D22;
+  --pill: #181A1F;
+  --selected: #23262E;
+  --ink: #F5F7FA;
+  --ink-2: #A1A7B3;
+  --muted: #939BAA;
+  --weak: #6B7280;
+  --line: rgba(255, 255, 255, .08);
+  --inset-line: rgba(255, 255, 255, .06);
+  --line-strong: rgba(255, 255, 255, .16);
+  --chrome: rgba(11, 12, 14, .88);
+  --brand: #22C55E;
+  --brand-2: #1EB455;
+  --brand-soft: rgba(34, 197, 94, .12);
+  --on-brand: #07160C;
+  --amber: #F59E0B;
+  --blue: #60A5FA;
+  --violet: #A78BFA;
+  --red: #F87171;
+  --red-soft: rgba(248, 113, 113, .10);
+  --amber-line: rgba(245, 158, 11, .25);
+  --gray: var(--weak);
+  --gray-soft: var(--bg-soft);
+  --radius: 14px;
+  --tab-h: 52px;
+  --bar-h: 60px;
+  --metric-font: "SFMono-Regular", Consolas, "Liberation Mono", monospace;
+}
+
+:root[data-theme="light"] {
+  color-scheme: light;
+  --bg: #F5F6F8;
+  --card: #FFFFFF;
+  --bg-soft: #F1F3F6;
+  --pill: #F0F2F5;
+  --selected: #E7EBF0;
+  --ink: #0F172A;
+  --ink-2: #475569;
+  --muted: #536174;
+  --weak: #64748B;
   --line: #E6E8EC;
-  --line-strong: #CDD2D9;
+  --inset-line: #E6E8EC;
+  --line-strong: #CDD3DC;
+  --chrome: rgba(245, 246, 248, .94);
   --brand: #0F766E;
   --brand-2: #0B5E58;
-  --brand-soft: #ECFDF5;
-  --amber: #b45309;
-  --amber-soft: #FEF3C7;
-  --blue: #1d4ed8;
-  --blue-soft: #EFF6FF;
-  --red: #DC2626;
-  --red-soft: #FEF2F2;
-  --violet: #6d28d9;
-  --violet-soft: #F5F3FF;
-  --gray: #6B7280;
-  --gray-soft: #F1F3F5;
-  --radius: 16px;
-  --shadow: 0 1px 2px rgba(16, 24, 40, .04);
-  --tab-h: 56px;
-  --bar-h: 60px;
+  --brand-soft: rgba(15, 118, 110, .09);
+  --on-brand: #FFFFFF;
+  --amber: #92400E;
+  --blue: #1D4ED8;
+  --violet: #6D28D9;
+  --red: #B91C1C;
+  --red-soft: rgba(185, 28, 28, .07);
+  --amber-line: rgba(146, 64, 14, .24);
 }
 
 html { -webkit-text-size-adjust: 100%; }
@@ -61,17 +93,17 @@ body {
 }
 
 h1, h2, h3, h4, p { margin: 0; }
-button { font-family: inherit; }
+button { font-family: inherit; color: inherit; }
 input, select, textarea { font-family: inherit; color: inherit; }
 svg { display: block; }
 
 /* ---------------- 顶栏 ---------------- */
 .appbar {
   position: sticky; top: 0; z-index: 30;
-  background: rgba(255, 255, 255, .94);
+  background: var(--chrome);
   backdrop-filter: blur(14px) saturate(140%);
   -webkit-backdrop-filter: blur(14px) saturate(140%);
-  border-bottom: 1px solid #EAECF0;
+  border-bottom: 1px solid var(--line);
   padding-top: env(safe-area-inset-top);
 }
 .appbar-in {
@@ -88,7 +120,7 @@ svg { display: block; }
   display: grid; place-items: center;
   border: 1px solid var(--line);
   border-radius: 12px;
-  background: #fff;
+  background: var(--card);
   color: var(--ink-2);
   cursor: pointer;
 }
@@ -106,7 +138,7 @@ body.no-bar #app { padding-bottom: calc(var(--tab-h) + env(safe-area-inset-botto
 .screen-head h2 { font-size: 20px; letter-spacing: -.4px; }
 .screen-head p { color: var(--muted); font-size: 12px; margin-top: 2px; }
 
-.card { background: var(--card); border: 1px solid var(--line); border-radius: var(--radius); box-shadow: var(--shadow); }
+.card { background: var(--card); border: 1px solid var(--line); border-radius: var(--radius); }
 .muted { color: var(--muted); }
 .small { font-size: 12px; }
 .hidden { display: none !important; }
@@ -123,11 +155,11 @@ body.no-bar #app { padding-bottom: calc(var(--tab-h) + env(safe-area-inset-botto
 }
 .btn:active { transform: scale(.98); }
 .btn svg { width: 17px; height: 17px; }
-.btn.primary { color: #fff; background: var(--card); box-shadow: 0 8px 18px -12px rgba(11, 122, 92, .9); }
+.btn.primary { color: var(--ink); background: var(--card); }
 .btn.soft { color: var(--brand); background: var(--brand-soft); }
-.btn.ghost { color: var(--ink-2); background: #fff; border-color: var(--line-strong); }
+.btn.ghost { color: var(--ink-2); background: var(--card); border-color: var(--line-strong); }
 .btn.danger { color: var(--red); background: var(--red-soft); }
-.btn.sm { min-height: 36px; padding: 0 12px; font-size: 13px; border-radius: 10px; }
+.btn.sm { min-height: 44px; padding: 0 12px; font-size: 13px; border-radius: 10px; }
 .btn.block { width: 100%; }
 .btn:disabled { opacity: .45; }
 .link-btn { border: 0; background: none; padding: 4px; color: var(--brand); font-size: 13px; font-weight: 600; cursor: pointer; }
@@ -138,42 +170,42 @@ body.no-bar #app { padding-bottom: calc(var(--tab-h) + env(safe-area-inset-botto
   height: 40px; min-width: 0;
   border: 1px solid var(--line-strong);
   border-radius: 10px;
-  background: #fff;
+  background: var(--card);
   padding: 0 8px;
   font-size: 13px;
   color: var(--ink);
   outline: none;
 }
-.sel:focus, .date-input:focus { border-color: #7fd0b7; box-shadow: 0 0 0 3px rgba(18, 169, 127, .13); }
+.sel:focus, .date-input:focus { border-color: var(--line); }
 .date-input { width: 132px; font-variant-numeric: tabular-nums; }
 .sel.grow { width: 100%; }
 
 /* ---------------- 分段控件 ---------------- */
-.seg { display: grid; grid-auto-flow: column; grid-auto-columns: 1fr; gap: 3px; padding: 3px; background: #e7edeb; border-radius: 12px; margin-bottom: 12px; }
+.seg { display: grid; grid-auto-flow: column; grid-auto-columns: 1fr; gap: 3px; padding: 3px; background: var(--bg-soft); border-radius: 12px; margin-bottom: 12px; }
 .seg button { height: 38px; border: 0; border-radius: 9px; background: none; color: var(--muted); font-size: 14px; font-weight: 600; }
-.seg button.active { background: #fff; color: var(--ink); box-shadow: 0 1px 3px rgba(18, 33, 31, .12); }
+.seg button.active { background: var(--card); color: var(--ink); }
 
 /* ---------------- 横向滚动条 ---------------- */
 .chipbar { display: flex; gap: 6px; overflow-x: auto; padding: 2px 2px 8px; scrollbar-width: none; }
 .chipbar::-webkit-scrollbar { display: none; }
-.chipbar.entry-items { flex-wrap: wrap; overflow: visible; }
+.chipbar.entry-items { flex-wrap: nowrap; }
 .entry-items .chip { height: 40px; }
 .chip {
   flex: none; height: 34px; padding: 0 12px;
   display: inline-flex; align-items: center; gap: 5px;
   border: 1px solid var(--line-strong); border-radius: 999px;
-  background: #fff; color: var(--ink-2);
+  background: var(--card); color: var(--ink-2);
   font-size: 13px; font-weight: 600;
   white-space: nowrap;
 }
 .chip small { color: var(--muted); font-weight: 500; font-size: 11px; }
-.chip.active { background: var(--brand); border-color: var(--brand); color: #fff; }
+.chip.active { background: var(--brand); border-color: var(--brand); color: var(--ink); }
 .chip.active small { color: rgba(255, 255, 255, .8); }
-.chip.att-present.active { background: #0b7a5c; border-color: #0b7a5c; }
-.chip.att-late.active { background: #b45309; border-color: #b45309; }
-.chip.att-leave.active { background: #1d4ed8; border-color: #1d4ed8; }
-.chip.att-excused.active { background: #6d28d9; border-color: #6d28d9; }
-.chip.att-absent.active { background: #b91c1c; border-color: #b91c1c; }
+.chip.att-present.active { background: var(--card); border-color: var(--line); }
+.chip.att-late.active { background: var(--card); border-color: var(--line); }
+.chip.att-leave.active { background: var(--card); border-color: var(--line); }
+.chip.att-excused.active { background: var(--card); border-color: var(--line); }
+.chip.att-absent.active { background: var(--card); border-color: var(--line); }
 
 /* ---------------- 点名 ---------------- */
 .att-hero { padding: 14px; margin-bottom: 10px; }
@@ -183,20 +215,20 @@ body.no-bar #app { padding-bottom: calc(var(--tab-h) + env(safe-area-inset-botto
 .rate-side { margin-left: auto; text-align: right; font-size: 12px; color: var(--muted); }
 .rate-side b { display: block; font-size: 17px; color: var(--ink); }
 .att-nums { display: grid; grid-template-columns: repeat(6, 1fr); gap: 4px; margin-top: 12px; }
-.att-num { text-align: center; padding: 5px 2px; border-radius: 9px; background: #f5f8f7; }
+.att-num { text-align: center; padding: 5px 2px; border-radius: 9px; background: var(--bg-soft); }
 .att-num b { display: block; font-size: 17px; font-weight: 700; font-variant-numeric: tabular-nums; }
 .att-num span { font-size: 10px; color: var(--muted); }
 .att-num.leave b { color: var(--blue); }
 .att-num.excused b { color: var(--violet); }
 .att-num.absent b { color: var(--red); }
-.att-num.unmarked { background: #fff4e5; }
-.att-num.unmarked b { color: #b45309; }
+.att-num.unmarked { background: var(--card); }
+.att-num.unmarked b { color: var(--amber); }
 
 .absence-line {
   display: flex; align-items: flex-start; gap: 6px;
   margin-top: 10px; padding: 8px 10px;
-  background: #f6f9ff; border: 1px solid #dce7fb; border-radius: 10px;
-  font-size: 12px; color: #1e3a8a; line-height: 1.55;
+  background: var(--card); border: 1px solid var(--line); border-radius: 10px;
+  font-size: 12px; color: var(--ink); line-height: 1.55;
 }
 .absence-line .txt { flex: 1; min-width: 0; }
 .absence-line b { font-weight: 700; }
@@ -205,58 +237,58 @@ body.no-bar #app { padding-bottom: calc(var(--tab-h) + env(safe-area-inset-botto
 .mode-row { display: grid; grid-template-columns: repeat(5, 1fr); gap: 5px; margin-bottom: 10px; }
 .mode-btn {
   height: 44px; border-radius: 11px;
-  border: 1px solid var(--line-strong); background: #fff;
+  border: 1px solid var(--line-strong); background: var(--card);
   color: var(--ink-2); font-size: 13px; font-weight: 600;
   display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 1px;
 }
 .mode-btn small { font-size: 10px; color: var(--muted); font-weight: 500; }
-.mode-btn.active { color: #fff; border-color: transparent; }
+.mode-btn.active { color: var(--ink); border-color: transparent; }
 .mode-btn.active small { color: rgba(255, 255, 255, .82); }
-.mode-btn.att-present.active { background: #0b7a5c; }
-.mode-btn.att-late.active { background: #b45309; }
-.mode-btn.att-leave.active { background: #1d4ed8; }
-.mode-btn.att-excused.active { background: #6d28d9; }
-.mode-btn.att-absent.active { background: #b91c1c; }
+.mode-btn.att-present.active { background: var(--card); }
+.mode-btn.att-late.active { background: var(--card); }
+.mode-btn.att-leave.active { background: var(--card); }
+.mode-btn.att-excused.active { background: var(--card); }
+.mode-btn.att-absent.active { background: var(--card); }
 
 .att-tools { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 4px 8px; margin: 0 2px 8px; }
 .att-tools .btn { min-height: 44px; line-height: 1.2; white-space: nowrap; }
-.att-tools .is-complete { color: #fff; background: var(--brand); }
+.att-tools .is-complete { color: var(--ink); background: var(--brand); }
 .att-tools-hint { grid-column: 1 / -1; text-align: right; color: var(--muted); }
 
 .status-picker { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin: 10px 0 4px; }
-.status-pick { display: flex; flex-direction: column; align-items: flex-start; gap: 2px; min-height: 58px; padding: 10px 12px; background: #fff; border: 1px solid var(--line); border-radius: 12px; text-align: left; }
+.status-pick { display: flex; flex-direction: column; align-items: flex-start; gap: 2px; min-height: 58px; padding: 10px 12px; background: var(--card); border: 1px solid var(--line); border-radius: 12px; text-align: left; }
 .status-pick b { font-size: 15px; }
 .status-pick small { font-size: 10.5px; color: var(--muted); }
-.status-pick.active { background: #f1fbf6; border-color: #0b7a5c; }
-.status-pick.att-late.active { background: #fff8ef; border-color: #b45309; }
-.status-pick.att-leave.active { background: #eff4ff; border-color: #1d4ed8; }
-.status-pick.att-excused.active { background: #f5f0ff; border-color: #6d28d9; }
-.status-pick.att-absent.active { background: #fdf1f1; border-color: #b91c1c; }
-.status-pick:active { background: #f7fbfa; }
+.status-pick.active { background: var(--card); border-color: var(--line); }
+.status-pick.att-late.active { background: var(--card); border-color: var(--line); }
+.status-pick.att-leave.active { background: var(--card); border-color: var(--line); }
+.status-pick.att-excused.active { background: var(--card); border-color: var(--line); }
+.status-pick.att-absent.active { background: var(--card); border-color: var(--line); }
+.status-pick:active { background: var(--card); }
 
 .pick-tabs { display: grid; grid-template-columns: repeat(4, 1fr); gap: 5px; margin-bottom: 8px; }
-.pick-tab { height: 36px; border: 1px solid var(--line); border-radius: 9px; background: #fff; font-size: 12px; font-weight: 600; color: var(--ink-2); }
-.pick-tab.active { background: var(--brand); border-color: var(--brand); color: #fff; }
+.pick-tab { height: 36px; border: 1px solid var(--line); border-radius: 9px; background: var(--card); font-size: 12px; font-weight: 600; color: var(--ink-2); }
+.pick-tab.active { background: var(--brand); border-color: var(--brand); color: var(--ink); }
 .pick-items { display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 8px; }
-.pick-item { display: flex; flex-direction: column; align-items: flex-start; gap: 1px; padding: 7px 11px; border: 1px solid var(--line); border-radius: 10px; background: #fff; }
+.pick-item { display: flex; flex-direction: column; align-items: flex-start; gap: 1px; padding: 7px 11px; border: 1px solid var(--line); border-radius: 10px; background: var(--card); }
 .pick-item b { font-size: 13px; }
 .pick-item small { font-size: 10px; color: var(--muted); }
-.pick-item.active { background: #e9f6f0; border-color: #0b7a5c; }
-.pick-item.active b { color: #0b5f49; }
+.pick-item.active { background: var(--card); border-color: var(--line); }
+.pick-item.active b { color: var(--ink); }
 .pick-bar { display: flex; align-items: center; gap: 10px; margin: 4px 2px 8px; }
 .pick-bar .small { flex: 1; color: var(--muted); }
 .pick-bar .small b { color: var(--ink); font-size: 14px; }
-.pick-list { max-height: 38vh; overflow: auto; border: 1px solid var(--line); border-radius: 12px; background: #fff; }
-.pick-student { display: flex; align-items: center; gap: 8px; width: 100%; padding: 9px 10px; border-bottom: 1px solid #f0f4f3; background: #fff; text-align: left; }
+.pick-list { max-height: 38vh; overflow: auto; border: 1px solid var(--line); border-radius: 12px; background: var(--card); }
+.pick-student { display: flex; align-items: center; gap: 8px; width: 100%; padding: 9px 10px; border-bottom: 1px solid var(--line); background: var(--card); text-align: left; }
 .pick-student:last-child { border-bottom: 0; }
-.pick-student.on { background: #f1fbf6; }
-.ps-check { width: 22px; height: 22px; flex: none; border: 1.5px solid var(--line-strong); border-radius: 50%; display: flex; align-items: center; justify-content: center; font-size: 12px; font-weight: 700; color: #fff; }
-.pick-student.on .ps-check { background: #0b7a5c; border-color: #0b7a5c; }
+.pick-student.on { background: var(--card); }
+.ps-check { width: 22px; height: 22px; flex: none; border: 1.5px solid var(--line-strong); border-radius: 50%; display: flex; align-items: center; justify-content: center; font-size: 12px; font-weight: 700; color: var(--ink); }
+.pick-student.on .ps-check { background: var(--card); border-color: var(--line); }
 .ps-main { flex: 1; min-width: 0; display: flex; flex-direction: column; }
 .ps-main b { font-size: 14px; }
 .ps-main small { font-size: 10px; color: var(--muted); }
 .ps-cur { max-width: 42%; text-align: right; font-size: 11px; color: var(--muted); }
-.pick-student.on .ps-cur { color: #0b6b53; font-weight: 600; }
+.pick-student.on .ps-cur { color: var(--ink); font-weight: 600; }
 
 .student-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
 .att-tile {
@@ -267,25 +299,24 @@ body.no-bar #app { padding-bottom: calc(var(--tab-h) + env(safe-area-inset-botto
   padding: 9px 10px 8px;
   border: 1px solid var(--line);
   border-radius: 12px;
-  background: #fff;
+  background: var(--card);
   text-align: left;
-  box-shadow: 0 1px 2px rgba(18, 33, 31, .04);
-}
+  }
 .att-tile:active { transform: scale(.985); }
 .att-tile .nm { font-size: 16px; font-weight: 600; line-height: 1.25; padding-right: 42px; }
 .att-tile .sn { font-size: 10.5px; color: var(--muted); font-variant-numeric: tabular-nums; }
 .att-tile .tag {
   position: absolute; top: 8px; right: 8px;
   font-size: 10px; font-weight: 700; padding: 2px 6px; border-radius: 6px;
-  color: var(--st, var(--muted)); background: var(--st-soft, #eef2f1);
+  color: var(--st, var(--muted)); background: var(--bg-soft);
 }
-.att-tile.st-unmarked { border-style: dashed; background: #fcfdfd; }
-.att-tile.st-present { --st: #0b7a5c; --st-soft: #e6f5ef; }
-.att-tile.st-late { --st: #b45309; --st-soft: #fdf3e2; }
-.att-tile.st-leave { --st: #1d4ed8; --st-soft: #e8effd; }
-.att-tile.st-excused { --st: #6d28d9; --st-soft: #f1ebfd; }
-.att-tile.st-absent { --st: #b91c1c; --st-soft: #fdecec; }
-.att-tile.st-unmarked { --st: #9aa8a5; --st-soft: #eef2f1; }
+.att-tile.st-unmarked { border-style: dashed; background: var(--card); }
+.att-tile.st-present { --st: var(--brand); }
+.att-tile.st-late { --st: var(--amber); }
+.att-tile.st-leave { --st: var(--blue); }
+.att-tile.st-excused { --st: var(--violet); }
+.att-tile.st-absent { --st: var(--red); }
+.att-tile.st-unmarked { --st: var(--muted); }
 
 /* 逐个点名 */
 .one-card { padding: 16px; }
@@ -299,16 +330,16 @@ body.no-bar #app { padding-bottom: calc(var(--tab-h) + env(safe-area-inset-botto
 .big-status {
   height: 58px; border-radius: 14px;
   border: 1px solid var(--st, var(--line-strong));
-  background: var(--st-soft, #fff);
+  background: var(--bg-soft);
   color: var(--st, var(--ink-2));
   font-size: 16px; font-weight: 700;
 }
 .big-status:active { filter: brightness(.96); }
-.big-status.st-present { --st: #0b7a5c; --st-soft: #e6f5ef; }
-.big-status.st-late { --st: #b45309; --st-soft: #fdf3e2; }
-.big-status.st-leave { --st: #1d4ed8; --st-soft: #e8effd; }
-.big-status.st-excused { --st: #6d28d9; --st-soft: #f1ebfd; }
-.big-status.st-absent { --st: #b91c1c; --st-soft: #fdecec; }
+.big-status.st-present { --st: var(--brand); }
+.big-status.st-late { --st: var(--amber); }
+.big-status.st-leave { --st: var(--blue); }
+.big-status.st-excused { --st: var(--violet); }
+.big-status.st-absent { --st: var(--red); }
 .one-nav { display: flex; gap: 8px; margin-top: 12px; }
 .one-nav .btn { flex: 1; }
 
@@ -319,21 +350,21 @@ body.no-bar #app { padding-bottom: calc(var(--tab-h) + env(safe-area-inset-botto
   width: 100%; max-width: 480px;
   display: flex; align-items: center; gap: 10px;
   padding: 8px 12px;
-  background: rgba(255, 255, 255, .96);
+  background: var(--chrome);
   backdrop-filter: blur(12px);
   border-top: 1px solid var(--line);
   z-index: 39;
 }
 .actionbar .ab-info { flex: 1; min-width: 0; font-size: 12px; color: var(--muted); }
 .actionbar .ab-info b { font-size: 15px; color: var(--ink); }
-.actionbar .ab-info.warn b { color: #b45309; }
+.actionbar .ab-info.warn b { color: var(--amber); }
 .actionbar .btn { flex: none; min-width: 96px; }
 
 .tabbar {
   position: fixed; left: 50%; bottom: 0; transform: translateX(-50%);
   width: 100%; max-width: 480px;
-  display: grid; grid-template-columns: repeat(4, 1fr);
-  background: rgba(255, 255, 255, .97);
+  display: grid; grid-template-columns: repeat(3, minmax(0, 1fr));
+  background: var(--chrome);
   backdrop-filter: blur(14px);
   border-top: 1px solid var(--line);
   padding-bottom: env(safe-area-inset-bottom);
@@ -355,8 +386,8 @@ body.no-bar #app { padding-bottom: calc(var(--tab-h) + env(safe-area-inset-botto
 .ts-item b { display: block; font-size: 19px; font-variant-numeric: tabular-nums; }
 .ts-item span { font-size: 10.5px; color: var(--muted); }
 
-.entry-list { background: #fff; border: 1px solid var(--line); border-radius: var(--radius); overflow: hidden; }
-.entry-row { display: grid; grid-template-columns: minmax(0, 1fr) 104px; align-items: center; gap: 8px; padding: 8px 10px; border-bottom: 1px solid #eef3f2; scroll-margin-top: 84px; scroll-margin-bottom: 150px; }
+.entry-list { background: var(--card); border: 1px solid var(--line); border-radius: var(--radius); overflow: hidden; }
+.entry-row { display: grid; grid-template-columns: minmax(0, 1fr) 104px; align-items: center; gap: 2px 8px; padding: 4px 10px; border-bottom: 1px solid var(--line); scroll-margin-top: 84px; scroll-margin-bottom: 150px; }
 .entry-row.hidden { display: none; }
 .att-tile.hidden { display: none; }
 .student-grid.single { grid-template-columns: 1fr; }
@@ -364,33 +395,32 @@ body.no-bar #app { padding-bottom: calc(var(--tab-h) + env(safe-area-inset-botto
 .entry-search input { font-size: 13px; }
 input, textarea { scroll-margin-top: 70px; scroll-margin-bottom: 150px; }
 .entry-row:last-child { border-bottom: 0; }
-.er-name { min-width: 0; cursor: pointer; }
-.er-name .er-link { margin-left: 4px; color: var(--muted); font-weight: 500; }
+.er-name { display: flex; align-items: center; gap: 6px; min-width: 0; min-height: 44px; padding: 0; border: 0; background: transparent; text-align: left; cursor: pointer; }
 .er-name:active { opacity: .65; }
 .er-name b { display: block; font-size: 15px; font-weight: 600; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-.er-name small { display: block; font-size: 10.5px; color: var(--muted); }
+.er-name small { flex: none; min-width: 2.2ch; font-size: 12px; color: var(--muted); font-variant-numeric: tabular-nums; }
+.er-name .tag-exam { flex: none; margin: 0; }
 .er-input {
   width: 100%; height: 44px;
   border: 1px solid var(--line-strong); border-radius: 10px;
-  background: #f7faf9; text-align: center;
+  background: var(--bg-soft); text-align: center;
   font-size: 16px; font-weight: 600; font-variant-numeric: tabular-nums;
   outline: none;
 }
-.er-input:focus { background: #fff; border-color: #7fd0b7; box-shadow: 0 0 0 3px rgba(18, 169, 127, .13); }
-.er-input.bad { border-color: #e08b8b; background: #fff6f6; }
-.er-field { display: grid; gap: 3px; color: var(--muted); font-size: 12px; }
-.er-field .er-input { width: 100%; }
-.er-feedback { grid-column: 1 / -1; display: grid; gap: 3px; font-size: 13px; color: var(--muted); }
+.er-input:focus { background: var(--card); border-color: var(--line); }
+.er-input.bad { border-color: var(--line); background: var(--card); }
+.er-feedback { grid-column: 1 / -1; font-size: 12px; color: var(--muted); }
+.er-feedback:empty { display: none; }
 .er-feedback b { color: var(--brand); }
 .er-warning { margin-inline-start: 8px; color: var(--red); }
 #ttPreview li { margin-block: 6px; }
-.entry-row.filled { background: #fcfefd; }
+.entry-row.filled { background: var(--card); }
 
 .entry-hint { padding: 8px 12px; font-size: 12px; color: var(--muted); }
 .entry-hint.err { color: var(--red); }
 
-.stu-card { display: block; width: 100%; text-align: left; padding: 11px 12px; margin-bottom: 8px; background: #fff; border: 1px solid var(--line); border-radius: 13px; }
-.stu-card:active { background: #fbfdfc; }
+.stu-card { display: block; width: 100%; text-align: left; padding: 11px 12px; margin-bottom: 8px; background: var(--card); border: 1px solid var(--line); border-radius: 13px; }
+.stu-card:active { background: var(--card); }
 .sc-top { display: flex; align-items: center; gap: 8px; }
 .sc-name { font-size: 16px; font-weight: 600; }
 .sc-total { margin-left: auto; font-size: 17px; font-weight: 800; color: var(--brand); font-variant-numeric: tabular-nums; }
@@ -398,8 +428,8 @@ input, textarea { scroll-margin-top: 70px; scroll-margin-bottom: 150px; }
 .sc-totals { flex: none; display: grid; justify-items: end; gap: 2px; margin-left: auto; }
 .sc-progress { font-size: 11px; color: var(--muted); }
 .sc-chips { display: flex; flex-wrap: wrap; gap: 4px; margin-top: 6px; }
-.sc-chip { font-size: 10.5px; padding: 2px 6px; border-radius: 6px; background: #f2f6f5; color: var(--ink-2); }
-.sc-chip.low { background: #fdecec; color: var(--red); }
+.sc-chip { font-size: 10.5px; padding: 2px 6px; border-radius: 6px; background: var(--bg-soft); color: var(--ink-2); }
+.sc-chip.low { background: var(--card); color: var(--red); }
 .sc-weak { margin-top: 6px; font-size: 11.5px; color: var(--muted); }
 .sc-weak b { color: var(--red); font-weight: 600; }
 
@@ -407,7 +437,7 @@ input, textarea { scroll-margin-top: 70px; scroll-margin-bottom: 150px; }
 .focus-head { display: flex; align-items: center; justify-content: space-between; margin-bottom: 8px; }
 .focus-head h3 { font-size: 14px; }
 .focus-item-select { height: 32px; font-size: 12px; padding: 0 6px; }
-.focus-row { display: flex; align-items: center; gap: 8px; padding: 6px 0; border-top: 1px solid #f0f4f3; font-size: 13px; }
+.focus-row { display: flex; align-items: center; gap: 8px; padding: 6px 0; border-top: 1px solid var(--line); font-size: 13px; }
 .focus-row .fr-name { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .focus-row .fr-val { color: var(--muted); font-size: 12px; font-variant-numeric: tabular-nums; }
 .focus-row .fr-score { width: 40px; text-align: right; font-weight: 700; color: var(--red); }
@@ -415,111 +445,109 @@ input, textarea { scroll-margin-top: 70px; scroll-margin-bottom: 150px; }
 /* ---------------- 学生成绩单（弹层） ---------------- */
 .sheet-head { display: flex; align-items: center; gap: 10px; margin-bottom: 12px; }
 .sheet-head h3 { font-size: 17px; flex: 1; }
-.sheet-close { width: 36px; height: 36px; border-radius: 10px; border: 1px solid var(--line); background: #fff; display: grid; place-items: center; color: var(--ink-2); }
+.sheet-close { width: 36px; height: 36px; border-radius: 10px; border: 1px solid var(--line); background: var(--card); display: grid; place-items: center; color: var(--ink-2); }
 .sheet-close svg { width: 16px; height: 16px; }
 
-.stu-hero { display: flex; align-items: flex-end; gap: 10px; padding: 12px; border-radius: 14px; background: var(--card); border: 1px solid #cfe9de; margin-bottom: 12px; }
+.stu-hero { display: flex; align-items: flex-end; gap: 10px; padding: 12px; border-radius: 14px; background: var(--card); border: 1px solid var(--line); margin-bottom: 12px; }
 .stu-hero .big { font-size: 40px; font-weight: 800; letter-spacing: -2px; color: var(--brand); line-height: 1; }
 .stu-hero .big small { font-size: 13px; color: var(--muted); font-weight: 600; letter-spacing: 0; }
 .stu-hero .meta { flex: 1; min-width: 0; }
 .stu-hero .meta b { display: block; font-size: 18px; }
 .stu-hero .meta span { font-size: 11.5px; color: var(--muted); }
 
-.score-row { padding: 10px 0; border-bottom: 1px solid #eff3f2; }
+.score-row { padding: 10px 0; border-bottom: 1px solid var(--line); }
 .score-row:last-child { border-bottom: 0; }
 .sr-top { display: flex; align-items: baseline; gap: 6px; }
 .sr-name { font-size: 14px; font-weight: 600; flex: 1; }
+.sr-drop { display: inline-block; margin-inline-start: 4px; padding: 1px 5px; border-radius: 5px; background: var(--card); color: var(--red); font-size: 10px; white-space: nowrap; }
 .sr-val { font-size: 15px; font-weight: 700; font-variant-numeric: tabular-nums; }
 .sr-score { width: 46px; text-align: right; font-size: 17px; font-weight: 800; color: var(--brand); font-variant-numeric: tabular-nums; }
-.sr-score.mid { color: #b45309; }
+.sr-score.mid { color: var(--amber); }
 .sr-score.low { color: var(--red); }
-.sr-bar { height: 6px; border-radius: 3px; background: #edf2f1; margin-top: 6px; overflow: hidden; }
+.sr-bar { height: 6px; border-radius: 3px; background: var(--bg-soft); margin-top: 6px; overflow: hidden; }
 .sr-bar i { display: block; height: 100%; border-radius: 3px; background: var(--brand); }
-.sr-bar i.mid { background: #d08a20; }
-.sr-bar i.low { background: #d9534f; }
+.sr-bar i.mid { background: var(--card); }
+.sr-bar i.low { background: var(--card); }
 .sr-sub { margin-top: 4px; font-size: 10.5px; color: var(--muted); }
 .score-row.clickable { cursor: pointer; }
-.score-row.clickable:active { background: #fbfdfc; }
-.chart-wrap { margin: 8px 0 10px; padding: 6px; border: 1px solid var(--line); border-radius: 12px; background: #fcfdfd; }
+.score-row.clickable:active { background: var(--card); }
+.chart-wrap { margin: 8px 0 10px; padding: 6px; border: 1px solid var(--line); border-radius: 12px; background: var(--card); }
 .chart-svg { width: 100%; height: auto; display: block; }
 .chart-axis { font-size: 9px; fill: var(--muted); }
 .chart-val { font-size: 9px; fill: var(--ink-2); font-weight: 600; }
 .ih-stats { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin: 8px 0 4px; }
-.ih-stats > div { background: #f7faf9; border: 1px solid var(--line); border-radius: 10px; padding: 8px 10px; }
+.ih-stats > div { background: var(--bg-soft); border: 1px solid var(--line); border-radius: 10px; padding: 8px 10px; }
 .ih-stats span { display: block; font-size: 10.5px; color: var(--muted); }
 .ih-stats b { display: block; font-size: 16px; margin-top: 1px; }
 .ih-stats small { font-size: 10px; color: var(--muted); }
 .attempt-list { margin-top: 6px; }
-.attempt-row { display: flex; align-items: baseline; gap: 8px; padding: 7px 0; border-top: 1px solid #f0f4f3; font-size: 12.5px; }
+.attempt-row { display: flex; align-items: baseline; gap: 8px; padding: 7px 0; border-top: 1px solid var(--line); font-size: 12.5px; }
 .attempt-row .dt { width: 48px; color: var(--muted); font-variant-numeric: tabular-nums; }
 .attempt-row b { flex: 1; font-weight: 600; }
 .attempt-row span:last-of-type { color: var(--muted); font-size: 11px; }
-.attempt-row i { font-style: normal; font-size: 9px; font-weight: 700; color: #c2601f; background: #fdeee3; padding: 1px 4px; border-radius: 4px; }
+.attempt-row i { font-style: normal; font-size: 9px; font-weight: 700; color: var(--amber); background: var(--card); padding: 1px 4px; border-radius: 4px; }
 .attempt-row.pb b { color: var(--brand); }
 
-.weak-box { margin-top: 12px; padding: 12px; border-radius: 13px; background: #fff8ef; border: 1px solid #f6ddba; }
-.weak-box h4 { font-size: 13.5px; color: #92400e; margin-bottom: 6px; }
-.weak-box .weak-name { font-size: 15px; font-weight: 700; color: #92400e; }
+.weak-box { margin-top: 12px; padding: 12px; border-radius: 13px; background: var(--card); border: 1px solid var(--line); }
+.weak-box h4 { font-size: 13.5px; color: var(--amber); margin-bottom: 6px; }
+.weak-box .weak-name { font-size: 15px; font-weight: 700; color: var(--amber); }
 .weak-box ul { margin: 8px 0 0; padding-left: 18px; }
-.weak-box li { font-size: 12.5px; color: #7c3f0c; line-height: 1.6; margin-bottom: 3px; }
-.weak-box .tip { margin-top: 8px; font-size: 11.5px; color: #a16207; }
+.weak-box li { font-size: 12.5px; color: var(--amber); line-height: 1.6; margin-bottom: 3px; }
+.weak-box .tip { margin-top: 8px; font-size: 11.5px; color: var(--amber); }
 
 .profile-section { margin-top: 12px; padding-top: 12px; border-top: 1px solid var(--line); }
 .ps-head { display: flex; align-items: center; justify-content: space-between; gap: 8px; margin-bottom: 8px; }
 .ps-head h4 { font-size: 13.5px; }
 .exam-chips { display: flex; flex-wrap: wrap; gap: 6px; }
-.exam-chip { display: inline-flex; flex-direction: column; gap: 1px; padding: 6px 10px; border-radius: 9px; background: #f4f8f7; border: 1px solid var(--line); font-size: 11px; color: var(--muted); }
+.exam-chip { display: inline-flex; flex-direction: column; gap: 1px; padding: 6px 10px; border-radius: 9px; background: var(--bg-soft); border: 1px solid var(--line); font-size: 11px; color: var(--muted); }
 .exam-chip b { font-size: 15px; color: var(--ink); font-variant-numeric: tabular-nums; }
 .att-mini { display: grid; grid-template-columns: repeat(5, 1fr); gap: 4px; margin-bottom: 8px; }
-.att-mini span { background: #f5f8f7; border-radius: 8px; padding: 5px 2px; text-align: center; font-size: 10.5px; color: var(--muted); }
+.att-mini span { background: var(--bg-soft); border-radius: 8px; padding: 5px 2px; text-align: center; font-size: 10.5px; color: var(--muted); }
 .att-mini b { display: block; font-size: 15px; color: var(--ink); font-variant-numeric: tabular-nums; }
 .att-mini .leave b { color: var(--blue); }
 .att-mini .excused b { color: var(--violet); }
 .att-mini .absent b { color: var(--red); }
-.recent-att { display: flex; justify-content: space-between; padding: 5px 0; border-top: 1px solid #f0f4f3; font-size: 12px; color: var(--muted); }
+.recent-att { display: flex; justify-content: space-between; padding: 5px 0; border-top: 1px solid var(--line); font-size: 12px; color: var(--muted); }
 .recent-att b { font-weight: 600; color: var(--muted); }
 .recent-att b.st-present { color: var(--brand); }
 .recent-att b.st-leave { color: var(--blue); }
 .recent-att b.st-excused { color: var(--violet); }
 .recent-att b.st-absent { color: var(--red); }
 .recent-att b.st-late { color: var(--amber); }
-.member-main[data-action] { cursor: pointer; }
-.member-exam.not-set { color: #b45309; }
-.stu-card.unset { border-style: dashed; background: #fcfdfd; }
-.gender-row { display: flex; align-items: center; gap: 8px; padding: 8px 0; border-bottom: 1px solid #f0f4f3; }
+.stu-card.unset { border-style: dashed; background: var(--card); }
+.gender-row { display: flex; align-items: center; gap: 8px; padding: 8px 0; border-bottom: 1px solid var(--line); }
 .gender-row .gn { flex: 1; font-weight: 600; }
 
-.schedule-bar { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; padding: 9px 12px; margin-bottom: 10px; border: 1px solid var(--line); border-radius: 12px; background: #fff; }
+.schedule-bar { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; padding: 9px 12px; margin-bottom: 10px; border: 1px solid var(--line); border-radius: 12px; background: var(--card); }
 .schedule-bar .sb-main { flex: 1; min-width: 140px; display: flex; flex-direction: column; line-height: 1.3; }
 .schedule-bar .sb-main span { font-size: 10px; color: var(--brand); font-weight: 700; }
 .schedule-bar .sb-main b { font-size: 14px; }
 .schedule-bar .sb-main small { font-size: 10.5px; color: var(--muted); }
-.schedule-bar.current { background: #f1fbf6; border-color: #bfe6d7; }
-.schedule-bar.next { background: #f7faff; border-color: #d5e2fb; }
-.schedule-bar.ended { background: #fbfaf6; border-color: #eee4cf; }
-.schedule-bar.manual { background: #fff8ef; border-color: #f6ddba; }
-.schedule-bar.empty { background: #fcfdfd; border-style: dashed; }
+.schedule-bar.current { background: var(--card); border-color: var(--line); }
+.schedule-bar.next { background: var(--card); border-color: var(--line); }
+.schedule-bar.ended { background: var(--card); border-color: var(--line); }
+.schedule-bar.manual { background: var(--card); border-color: var(--line); }
+.schedule-bar.empty { background: var(--card); border-style: dashed; }
 .schedule-bar .btn { flex: none; }
 .tt-day { margin-top: 10px; }
 .tt-day h5 { font-size: 12px; color: var(--muted); margin-bottom: 4px; }
-.tt-row { display: flex; align-items: center; gap: 8px; padding: 7px 2px; border-top: 1px solid #f0f4f3; font-size: 13px; }
+.tt-row { display: flex; align-items: center; gap: 8px; padding: 7px 2px; border-top: 1px solid var(--line); font-size: 13px; }
 .tt-row .tt-time { width: 92px; flex: none; color: var(--muted); font-size: 12px; font-variant-numeric: tabular-nums; }
 .tt-row b { flex: 1; font-weight: 600; }
-.tt-row.now { background: #f1fbf6; border-radius: 8px; padding-left: 6px; }
+.tt-row.now { background: var(--card); border-radius: 8px; padding-left: 6px; }
 .tt-row .icon-mini { width: 28px; height: 28px; }
 
 /* ---------------- 班级 ---------------- */
 .grade-block { margin-bottom: 16px; }
 .grade-title { display: flex; align-items: center; gap: 6px; margin: 2px 2px 8px; font-size: 12px; color: var(--muted); font-weight: 700; letter-spacing: .3px; }
-.group-card { display: flex; align-items: center; gap: 10px; width: 100%; text-align: left; padding: 13px 14px; margin-bottom: 8px; background: #fff; border: 1px solid var(--line); border-radius: 14px; }
-.group-card:active { background: #fbfdfc; }
-.swipe-item { position: relative; margin-bottom: 8px; border-radius: 14px; overflow: hidden; background: #b91c1c; }
+.group-card { display: flex; align-items: center; gap: 10px; width: 100%; text-align: left; padding: 13px 14px; margin-bottom: 8px; background: var(--card); border: 1px solid var(--line); border-radius: 14px; }
+.group-card:active { background: var(--card); }
+.swipe-item { position: relative; margin-bottom: 8px; border-radius: 14px; overflow: hidden; background: var(--card); }
 .swipe-item .group-card { position: relative; z-index: 1; margin: 0; border-radius: 14px; touch-action: pan-y; user-select: none; transition: width .18s ease; }
 .swipe-item.open .group-card { width: calc(100% - 88px); }
 .swipe-action { position: absolute; top: 0; right: 0; bottom: 0; width: 88px; display: flex; }
-.swipe-action button { width: 100%; height: 100%; border: 0; background: #b91c1c; color: #fff; font-size: 14px; font-weight: 700; border-radius: 0 14px 14px 0; }
-.swipe-hint { margin: 0 2px 8px; font-size: 11px; color: var(--muted); }
-.transfer-block { margin-bottom: 12px; padding: 12px; border: 1px solid var(--line); border-radius: 12px; background: #fcfdfd; }
+.swipe-action button { width: 100%; height: 100%; border: 0; background: var(--card); color: var(--ink); font-size: 14px; font-weight: 700; border-radius: 0 14px 14px 0; }
+.transfer-block { margin-bottom: 12px; padding: 12px; border: 1px solid var(--line); border-radius: 12px; background: var(--card); }
 .transfer-block h4 { font-size: 13.5px; margin-bottom: 8px; }
 .code-area { width: 100%; font-family: ui-monospace, Consolas, monospace; font-size: 11px; line-height: 1.45; word-break: break-all; resize: vertical; }
 .backup-alert .link-btn { margin-left: auto; flex: none; }
@@ -530,52 +558,29 @@ input, textarea { scroll-margin-top: 70px; scroll-margin-bottom: 150px; }
 .gc-count b { display: block; font-size: 18px; font-variant-numeric: tabular-nums; }
 .gc-count span { font-size: 10px; color: var(--muted); }
 .badge { display: inline-block; font-size: 10px; font-weight: 700; padding: 1px 6px; border-radius: 5px; background: var(--brand-soft); color: var(--brand); }
-.badge.test { background: #fdf3e2; color: #b45309; }
+.badge.test { background: var(--card); color: var(--amber); }
 
-.back-btn { display: inline-flex; align-items: center; gap: 4px; height: 34px; padding: 0 8px 0 4px; border: 0; background: none; color: var(--ink-2); font-size: 13px; font-weight: 600; margin-bottom: 4px; }
-.back-btn svg { width: 16px; height: 16px; }
-
-.group-head { padding: 14px; margin-bottom: 10px; }
-.gh-title { display: flex; align-items: flex-start; gap: 8px; }
-.gh-title h2 { font-size: 21px; letter-spacing: -.3px; flex: 1; }
-.gh-meta { font-size: 12px; color: var(--muted); margin-top: 3px; }
-.gh-choices { display: flex; flex-wrap: wrap; gap: 4px; margin-top: 8px; }
-.gh-stats { display: flex; align-items: stretch; gap: 10px; margin-top: 10px; padding-top: 10px; border-top: 1px dashed var(--line); }
-.gh-stats > div { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 1px; }
-.gh-stats b { font-size: 21px; line-height: 1.05; letter-spacing: -.3px; }
-.gh-stats span { font-size: 10.5px; color: var(--muted); }
-.gh-stats small { font-size: 9.5px; color: var(--muted); }
-.gh-stats .link-btn { align-self: center; flex: none; }
-.gh-stats .warn-num { color: #b91c1c; }
-.member-add { display: flex; justify-content: flex-end; margin-bottom: 8px; }
-.group-actions { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 6px; margin-bottom: 12px; }
-.group-actions .btn { width: 100%; min-width: 0; padding-left: 4px; padding-right: 4px; font-size: 12px; white-space: nowrap; }
-.group-actions .btn svg { width: 14px; height: 14px; }
+.data-actions.group-management { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); }
+.group-management .btn { width: 100%; min-width: 0; }
 .warn-box { display: flex; align-items: flex-start; gap: 8px; padding: 10px 12px; margin-bottom: 10px; border: 1px solid var(--line); background: var(--card); border-radius: 12px; }
 .warn-box > div { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 2px; }
-.warn-box b { font-size: 13px; color: #b91c1c; }
-.warn-box span { font-size: 11px; color: #8a2b2b; word-break: break-all; }
+.warn-box b { font-size: 13px; color: var(--red); }
+.warn-box span { font-size: 11px; color: var(--red); word-break: break-all; }
 .warn-box .link-btn { flex: none; }
-.warn-tag { display: inline-block; font-size: 9px; font-weight: 700; color: #b91c1c; background: #fde8e8; border-radius: 4px; padding: 1px 4px; margin-left: 5px; vertical-align: 1px; }
+.warn-tag { display: inline-block; font-size: 9px; font-weight: 700; color: var(--red); background: var(--card); border-radius: 4px; padding: 1px 4px; margin-left: 5px; vertical-align: 1px; }
 
-.search-box { display: flex; align-items: center; gap: 7px; flex: 1; min-width: 0; height: 42px; padding: 0 10px; background: #fff; border: 1px solid var(--line-strong); border-radius: 11px; }
+.search-box { display: flex; align-items: center; gap: 7px; flex: 1; min-width: 0; height: 42px; padding: 0 10px; background: var(--card); border: 1px solid var(--line-strong); border-radius: 11px; }
 .search-box svg { width: 16px; height: 16px; color: var(--muted); flex: none; }
 .search-box input { flex: 1; min-width: 0; border: 0; outline: none; background: none; font-size: 14px; height: 100%; }
 
-.member-row { display: flex; align-items: center; gap: 10px; padding: 10px 2px; border-bottom: 1px solid #eff3f2; }
-.member-row:last-child { border-bottom: 0; }
-.member-main { flex: 1; min-width: 0; }
-.member-main b { display: block; font-size: 15px; font-weight: 600; }
-.member-main small { font-size: 11px; color: var(--muted); }
-.member-actions { display: flex; gap: 4px; flex: none; }
-.icon-mini { width: 32px; height: 32px; border-radius: 9px; border: 1px solid var(--line); background: #fff; display: grid; place-items: center; color: var(--ink-2); }
+.icon-mini { width: 32px; height: 32px; border-radius: 9px; border: 1px solid var(--line); background: var(--card); display: grid; place-items: center; color: var(--ink-2); }
 .icon-mini svg { width: 15px; height: 15px; }
 .icon-mini.danger { color: var(--red); }
 
 /* ---------------- 记录 ---------------- */
-.record-row { display: flex; align-items: center; gap: 10px; padding: 12px; margin-bottom: 8px; background: #fff; border: 1px solid var(--line); border-radius: 13px; }
+.record-row { display: flex; align-items: center; gap: 10px; padding: 12px; margin-bottom: 8px; background: var(--card); border: 1px solid var(--line); border-radius: 13px; }
 .rec-icon { width: 38px; height: 38px; flex: none; border-radius: 11px; display: grid; place-items: center; background: var(--brand-soft); color: var(--brand); }
-.rec-icon.test { background: #fdf3e2; color: #b45309; }
+.rec-icon.test { background: var(--card); color: var(--amber); }
 .rec-icon svg { width: 19px; height: 19px; }
 .rec-main { flex: 1; min-width: 0; }
 .rec-title { font-size: 14px; font-weight: 600; display: flex; align-items: center; gap: 6px; flex-wrap: wrap; }
@@ -587,7 +592,7 @@ input, textarea { scroll-margin-top: 70px; scroll-margin-bottom: 150px; }
 .data-card h3 { font-size: 14px; margin-bottom: 8px; }
 .data-actions { display: flex; flex-wrap: wrap; gap: 8px; }
 .data-note { margin-top: 10px; font-size: 11.5px; color: var(--muted); line-height: 1.6; }
-.backup-alert { display: flex; align-items: center; gap: 8px; padding: 10px 12px; border-radius: 12px; background: #fff8ef; border: 1px solid #f6ddba; color: #92400e; font-size: 12px; margin-bottom: 10px; }
+.backup-alert { display: flex; align-items: center; gap: 8px; padding: 10px 12px; border-radius: 12px; background: var(--card); border: 1px solid var(--line); color: var(--amber); font-size: 12px; margin-bottom: 10px; }
 
 /* ---------------- 空状态 / 引导 ---------------- */
 .empty { text-align: center; padding: 34px 18px; }
@@ -597,10 +602,10 @@ input, textarea { scroll-margin-top: 70px; scroll-margin-bottom: 150px; }
 .empty p { color: var(--muted); font-size: 12.5px; max-width: 34ch; margin: 0 auto; }
 .empty .e-actions { display: flex; gap: 8px; justify-content: center; flex-wrap: wrap; margin-top: 14px; }
 
-.hero-card { padding: 18px; border-radius: 18px; background: var(--card); border: 1px solid #cfe9de; margin-bottom: 12px; }
+.hero-card { padding: 18px; border-radius: 18px; background: var(--card); border: 1px solid var(--line); margin-bottom: 12px; }
 .hero-card h2 { font-size: 21px; letter-spacing: -.4px; margin-bottom: 6px; }
 .hero-card p { font-size: 12.5px; color: var(--ink-2); line-height: 1.6; }
-.hero-card .eyebrow { display: inline-flex; align-items: center; gap: 5px; font-size: 11px; font-weight: 700; color: var(--brand); background: #fff; border: 1px solid #d5ece3; border-radius: 999px; padding: 3px 9px; margin-bottom: 8px; }
+.hero-card .eyebrow { display: inline-flex; align-items: center; gap: 5px; font-size: 11px; font-weight: 700; color: var(--brand); background: var(--card); border: 1px solid var(--line); border-radius: 999px; padding: 3px 9px; margin-bottom: 8px; }
 
 .steps { text-align: left; margin: 14px 0 4px; display: grid; gap: 7px; }
 .step { display: flex; gap: 8px; font-size: 12.5px; color: var(--ink-2); }
@@ -615,16 +620,15 @@ body.locked { overflow: hidden; }
 .ts-item b small { font-size: 11px; color: var(--muted); font-weight: 500; }
 .one-actions .big-status:last-child { grid-column: span 2; }
 
-.member-exam { font-size: 10.5px; color: var(--muted); margin-top: 1px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; max-width: 100%; }
 
 .tag-exam, .tag-extra { display: inline-block; font-size: 9px; font-weight: 700; padding: 1px 4px; border-radius: 4px; margin-left: 4px; vertical-align: 1px; }
 .tag-exam { background: var(--brand-soft); color: var(--brand); }
-.tag-extra { background: #eef2f1; color: var(--muted); }
+.tag-extra { background: var(--bg-soft); color: var(--muted); }
 .exam-label { display: flex; justify-content: space-between; align-items: center; margin: 2px 0 0; font-size: 11.5px; color: var(--muted); }
-.other-box { margin-top: 12px; padding: 10px 12px; border: 1px dashed var(--line-strong); border-radius: 12px; background: #fafcfc; }
+.other-box { margin-top: 12px; padding: 10px 12px; border: 1px dashed var(--line-strong); border-radius: 12px; background: var(--card); }
 .other-box h4 { font-size: 13px; margin-bottom: 4px; }
 .other-box h4 span { font-size: 10.5px; color: var(--muted); font-weight: 500; margin-left: 4px; }
-.other-row { display: flex; align-items: baseline; gap: 8px; padding: 5px 0; border-top: 1px solid #eef3f2; font-size: 12.5px; }
+.other-row { display: flex; align-items: baseline; gap: 8px; padding: 5px 0; border-top: 1px solid var(--line); font-size: 12.5px; }
 .other-row .or-name { flex: 1; color: var(--ink-2); }
 .other-row b { font-weight: 600; }
 .other-row .or-score { color: var(--muted); font-size: 11px; }
@@ -632,15 +636,15 @@ body.locked { overflow: hidden; }
 .std-title { font-size: 13px; margin: 12px 2px 6px; }
 .table-scroll { overflow: auto; border: 1px solid var(--line); border-radius: 12px; max-height: 42vh; }
 .std-table { border-collapse: separate; border-spacing: 0; font-size: 10.5px; white-space: nowrap; width: max-content; min-width: 600px; }
-.std-table th, .std-table td { padding: 4px 6px; border-bottom: 1px solid #eef3f2; text-align: center; }
-.std-table thead th { background: #f6f9f8; font-weight: 700; position: sticky; top: 0; z-index: 1; }
+.std-table th, .std-table td { padding: 4px 6px; border-bottom: 1px solid var(--line); text-align: center; }
+.std-table thead th { background: var(--bg-soft); font-weight: 700; position: sticky; top: 0; z-index: 1; }
 .std-table thead th:first-child { z-index: 2; }
-.std-table tbody td:first-child, .std-table thead th:first-child { position: sticky; left: 0; background: #fff; font-weight: 700; }
-.std-table tbody tr:nth-child(even) td { background: #fcfdfd; }
-.std-table tbody tr:nth-child(even) td:first-child { background: #fcfdfd; }
+.std-table tbody td:first-child, .std-table thead th:first-child { position: sticky; left: 0; background: var(--card); font-weight: 700; }
+.std-table tbody tr:nth-child(even) td { background: var(--card); }
+.std-table tbody tr:nth-child(even) td:first-child { background: var(--card); }
 .sheet {
   width: 100%; max-width: 480px; max-height: 92vh; overflow: auto;
-  background: #fff; border-radius: 20px 20px 0 0;
+  background: var(--card); border-radius: 20px 20px 0 0;
   padding: 16px 16px calc(18px + env(safe-area-inset-bottom));
   animation: slide-up .18s ease-out;
 }
@@ -651,10 +655,10 @@ body.locked { overflow: hidden; }
 .field input, .field select, .field textarea {
   width: 100%; min-height: 44px; padding: 8px 11px;
   border: 1px solid var(--line-strong); border-radius: 10px;
-  background: #fff; font-size: 15px; outline: none;
+  background: var(--card); font-size: 15px; outline: none;
 }
 .field textarea { min-height: 132px; resize: vertical; line-height: 1.6; font-size: 14px; }
-.field input:focus, .field select:focus, .field textarea:focus { border-color: #7fd0b7; box-shadow: 0 0 0 3px rgba(18, 169, 127, .13); }
+.field input:focus, .field select:focus, .field textarea:focus { border-color: var(--line); }
 .field-row { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
 
 .sheet-foot { display: flex; gap: 8px; margin-top: 16px; }
@@ -664,11 +668,11 @@ body.locked { overflow: hidden; }
 .choice-row { display: grid; grid-template-columns: 78px 1fr; align-items: center; gap: 8px; margin-bottom: 8px; }
 .choice-row label { display: flex; align-items: center; gap: 6px; font-size: 13px; font-weight: 600; }
 .choice-row input[type=checkbox] { width: 18px; height: 18px; accent-color: var(--brand); }
-.choice-row select { min-height: 40px; padding: 4px 8px; border: 1px solid var(--line-strong); border-radius: 9px; background: #fff; font-size: 13px; width: 100%; }
+.choice-row select { min-height: 44px; padding: 4px 8px; border: 1px solid var(--line-strong); border-radius: 9px; background: var(--card); font-size: 13px; width: 100%; }
 .choice-row select:disabled { opacity: .45; }
 
 .pick-list { max-height: 46vh; overflow: auto; border: 1px solid var(--line); border-radius: 11px; margin-bottom: 4px; }
-.pick-row { display: flex; align-items: center; gap: 9px; padding: 9px 11px; border-bottom: 1px solid #f0f4f3; font-size: 14px; }
+.pick-row { display: flex; align-items: center; gap: 9px; padding: 9px 11px; border-bottom: 1px solid var(--line); font-size: 14px; }
 .pick-row:last-child { border-bottom: 0; }
 .pick-row input { width: 19px; height: 19px; accent-color: var(--brand); }
 .pick-row .pn { flex: 1; font-weight: 600; }
@@ -681,16 +685,17 @@ body.locked { overflow: hidden; }
   position: fixed; left: 50%; bottom: calc(var(--tab-h) + var(--bar-h) + env(safe-area-inset-bottom) + 14px);
   transform: translate(-50%, 10px);
   padding: 9px 16px; border-radius: 999px;
-  background: rgba(18, 33, 31, .94); color: #fff;
+  background: rgba(18, 33, 31, .94); color: var(--ink);
   font-size: 12.5px; max-width: calc(100vw - 40px); text-align: center;
   opacity: 0; pointer-events: none; transition: .2s ease; z-index: 80;
 }
 .toast.show { opacity: 1; transform: translate(-50%, 0); }
-.toast.err { background: #b91c1c; }
+.toast.err { background: var(--card); }
 
 /* ---------------- 打印 ---------------- */
 .print-area { display: none; }
 @media print {
+  :root, :root[data-theme="light"] { color-scheme: light; }
   @page { size: A4; margin: 12mm; }
   body { background: #fff; }
   body > *:not(#printArea) { display: none !important; }
@@ -706,9 +711,8 @@ body.locked { overflow: hidden; }
 
 /* ---------------- 桌面 ---------------- */
 @media (min-width: 720px) {
-  body { background: #e9efee; }
   .appbar { border-bottom: 1px solid var(--line); }
-  .tabbar, .actionbar { box-shadow: 0 0 0 1px var(--line); }
+  .tabbar, .actionbar { }
   #app { background: transparent; }
   .sheet { border-radius: 18px; margin-bottom: 4vh; }
   .sheet-wrap { align-items: center; }
@@ -725,7 +729,7 @@ body.locked { overflow: hidden; }
 /* 课堂操作与搜索 */
 [hidden] { display: none !important; }
 button, input, select { font-variant-numeric: inherit; }
-.btn, .icon-mini, .sheet-close, .link-btn, .chip, .back-btn,
+.btn, .icon-mini, .sheet-close, .link-btn, .chip,
 .search-box input, .seg button, .att-tile, .reason-chip { min-height: 44px; }
 .icon-btn, .icon-mini, .sheet-close { min-width: 44px; min-height: 44px; }
 button:focus-visible, summary:focus-visible { outline: 2px solid var(--brand); outline-offset: 2px; }
@@ -739,12 +743,12 @@ button:focus-visible, summary:focus-visible { outline: 2px solid var(--brand); o
 .att-progress { height: 4px; width: 100%; background: var(--bg-soft); border-radius: 4px; overflow: hidden; margin-bottom: 10px; }
 .att-progress span { display: block; height: 100%; background: var(--brand); transition: width .18s ease; }
 .att-tile { border-radius: 13px; background: var(--card); }
-.att-tile.st-present { --st: var(--brand); --st-soft: var(--brand-soft); background: #F9FDFC; }
-.att-tile.st-late { --st: var(--amber); --st-soft: var(--amber-soft); background: #FFFCF5; }
-.att-tile.st-leave { --st: var(--blue); --st-soft: var(--blue-soft); background: #FAFCFF; }
-.att-tile.st-excused { --st: var(--violet); --st-soft: var(--violet-soft); background: #FCFAFF; }
-.att-tile.st-absent { --st: var(--red); --st-soft: var(--red-soft); background: #FFFAFA; }
-.att-tile.st-unmarked { --st: var(--ink-2); --st-soft: var(--bg-soft); }
+.att-tile.st-present { --st: var(--brand); background: var(--card); }
+.att-tile.st-late { --st: var(--amber); background: var(--card); }
+.att-tile.st-leave { --st: var(--blue); background: var(--card); }
+.att-tile.st-excused { --st: var(--violet); background: var(--card); }
+.att-tile.st-absent { --st: var(--red); background: var(--card); }
+.att-tile.st-unmarked { --st: var(--muted); }
 .att-tile .nm { font-size: 16px; font-weight: 700; }
 .att-tile .sn { font-size: 12px; }
 .att-note { display: block; max-width: 100%; overflow: hidden; white-space: nowrap; text-overflow: ellipsis; font-size: 12px; color: var(--ink-2); }
@@ -762,18 +766,125 @@ button:focus-visible, summary:focus-visible { outline: 2px solid var(--brand); o
 .reason-chip { padding: 0 10px; border: 1px solid var(--line); border-radius: 999px; background: var(--bg-soft); color: var(--ink); }
 .att-history summary, .warn-box summary { min-height: 44px; padding-block: 11px; cursor: pointer; }
 .recent-att b { max-width: 65%; overflow-wrap: anywhere; text-align: right; }
-.member-row { background: var(--card); }
-.member-warning { color: var(--ink-2); margin-top: 4px; overflow-wrap: anywhere; }
-.warn-tag { color: #991B1B; background: var(--red-soft); font-size: 11px; }
-.roster-search { min-width: 0; width: 100%; }
-.roster-search .icon-mini { border: 0; background: transparent; font-size: 20px; }
-.roster-filters { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; margin-bottom: 8px; }
-.roster-filters .roster-search { margin: 0; }
+.warn-tag { color: var(--red); background: var(--red-soft); font-size: 11px; }
+.student-search { min-width: 0; width: 100%; height: 46px; margin-bottom: 10px; }
+.student-search:focus-within { border-color: var(--brand); }
+.student-search .icon-mini { border: 0; background: transparent; font-size: 20px; }
+.student-search input::placeholder { font-size: 13px; }
+.sc-no { color: var(--muted); font-size: 12px; font-variant-numeric: tabular-nums; }
+.profile-actions { margin-top: 12px; }
 .roster-result { background: var(--card); display: flex; justify-content: space-between; align-items: center; gap: 8px; width: 100%; min-height: 56px; border: 0; border-bottom: 1px solid var(--line); text-align: left; padding: 8px 12px; color: var(--ink); }
 .roster-result:last-child { border-bottom: 0; border-radius: 0 0 var(--radius) var(--radius); }
 .roster-result:first-child { border-radius: var(--radius) var(--radius) 0 0; }
 .roster-result small { display: block; color: var(--ink-2); overflow-wrap: anywhere; }
 .roster-result .badge { margin-inline-start: 8px; }
+
+/* 仪表盘的共用表面与状态 */
+.appbar, .tabbar, .actionbar {
+  background: var(--chrome);
+  backdrop-filter: blur(14px);
+  -webkit-backdrop-filter: blur(14px);
+}
+.appbar-in { height: 48px; }
+.appbar-title { line-height: 1.25; }
+.appbar-title small:empty { display: none; }
+.appbar-actions { display: flex; gap: 2px; flex: none; }
+.appbar-actions .icon-btn { background: transparent; border: 0; border-radius: 10px; }
+.appbar-actions .icon-btn svg { width: 18px; height: 18px; }
+.tab { color: var(--muted); }
+.tab svg, .tab.active svg { stroke-width: 1.6; }
+.tab:not(.active) svg { color: var(--weak); }
+.tab.active { color: var(--ink); }
+.tab.active svg { color: var(--brand); }
+.btn.primary, .att-tools .is-complete { color: var(--on-brand); }
+.btn.ghost { background: var(--card); border-color: var(--line); }
+.btn.soft { border-color: var(--line); }
+.btn.danger { border-color: var(--red-soft); }
+.seg button.active, .chip.active, .chip[class*="att-"].active, .pick-tab.active {
+  background: var(--selected); color: var(--ink); border-color: var(--line-strong);
+}
+.seg button { border: 1px solid transparent; }
+.chip, .pick-tab { background: var(--pill); border-color: var(--inset-line); border-radius: 999px; }
+.chip.active small { color: var(--ink-2); }
+
+button, select, input:not([type="checkbox"]):not([type="radio"]):not([type="hidden"]), textarea { min-height: 44px; }
+select, option, input:not([type="checkbox"]):not([type="radio"]), textarea { color: var(--ink); accent-color: var(--brand); }
+select, option, .field input, .field textarea, .er-input, .date-input, .focus-item-select {
+  background: var(--bg-soft); border-color: var(--inset-line);
+}
+.search-box input { background: transparent; }
+.field input:focus, .field select:focus, .field textarea:focus, .er-input:focus, .sel:focus, .date-input:focus {
+  background: var(--bg-soft); border-color: var(--brand);
+}
+input::placeholder, textarea::placeholder { color: var(--muted); opacity: 1; }
+input[type="checkbox"], input[type="radio"] { accent-color: var(--brand); }
+.er-input.bad { border-color: var(--red); background: var(--red-soft); }
+.sheet { background: var(--card); border: 1px solid var(--line); }
+.sheet-foot { flex-wrap: wrap; }
+.sheet-foot .btn { min-width: max-content; }
+.sheet-wrap { background: rgba(0, 0, 0, .56); }
+.toast { background: var(--card); border: 1px solid var(--line-strong); color: var(--ink); }
+.toast.err { border-color: var(--red); color: var(--red); }
+
+.reminder-pill {
+  display: flex; align-items: center; gap: 4px; margin-bottom: 6px; min-width: 0;
+  padding-left: 12px; border: 1px solid var(--inset-line); border-radius: 999px;
+  background: var(--card); color: var(--ink-2); font-size: 11px;
+}
+.reminder-pill > span { flex: 1; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.reminder-pill .link-btn { font-size: 11px; padding-inline: 10px; }
+.reminder-close { display: grid; place-items: center; width: 44px; flex: none; background: none; border: 0; color: var(--ink-2); }
+.reminder-close svg { width: 12px; height: 12px; }
+.schedule-bar, .schedule-bar.empty { padding-block: 0; border-style: solid; }
+.schedule-bar .sb-main b { font-size: 12px; }
+.settings-status { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 4px 12px; font-size: 12px; color: var(--ink-2); margin-bottom: 12px; }
+
+.rate-row { margin-bottom: 10px; }
+.rate-big, .stu-hero .big { font-family: var(--metric-font); font-size: 36px; font-weight: 700; line-height: 1; letter-spacing: -.03em; color: var(--ink); }
+.rate-label, .rate-side, .profile-rank { font-size: 11px; color: var(--muted); }
+.att-progress { height: 6px; background: var(--selected); margin: 0 0 10px; }
+.att-nums { grid-template-columns: repeat(5, minmax(0, 1fr)); margin-top: 0; }
+.att-num, .exam-chip, .att-mini span, .ih-stats > div, .ts-item {
+  background: var(--bg-soft); border: 1px solid var(--inset-line); border-radius: 10px;
+}
+.att-num b, .exam-chip b, .ts-item b, .att-mini b, .ih-stats b { font: 700 19px/1.25 var(--metric-font); color: var(--ink); }
+.att-num span, .exam-chip, .ts-item span { font-size: 11px; color: var(--muted); }
+.ts-item { padding: 6px 2px; }
+.student-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+.student-grid.single { grid-template-columns: minmax(0, 1fr); }
+.att-tile, .att-tile.st-unmarked { min-width: 0; border-style: solid; }
+.att-tile .nm { max-width: 100%; padding-right: 43px; font-size: 15px; overflow-wrap: anywhere; }
+.att-tile .sn, .sc-no { color: var(--muted); font: 11px var(--metric-font); }
+.att-tile .tag { background: none; font-size: 10px; padding: 1px 0; }
+.att-tile.st-present .tag { color: var(--muted); }
+.att-tile.st-leave, .att-tile.st-excused, .att-tile.st-absent { border-color: color-mix(in srgb, var(--st) 38%, var(--line)); }
+.status-pick, .status-pick.active, .pick-item { background: var(--bg-soft); }
+.status-pick.active { border-color: var(--status-color, var(--brand)); }
+.entry-list .entry-row, .attempt-row, .score-row, .focus-row { border-color: var(--inset-line); }
+.entry-hint:empty { display: none; }
+.er-input, .sc-total, .sc-chip b, .sr-val, .sr-score, .chart-val, .chart-axis { font-family: var(--metric-font); }
+.sc-name { min-width: 0; overflow-wrap: anywhere; }
+.sc-total, .sr-score, .sr-score.mid, .sr-score.low { color: var(--ink); }
+.sc-chips { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 6px 12px; margin-top: 10px; }
+.sc-chip { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 3px; align-items: center; background: transparent; padding: 0; font-size: 11px; }
+.sc-chip b { color: var(--ink); text-align: right; }
+.sc-chip .sr-bar { grid-column: 1 / -1; margin: 0; }
+.sr-bar { height: 4px; background: var(--selected); }
+.sr-bar i.mid, .sr-bar i.low { background: var(--muted); }
+.stu-hero { display: grid; gap: 10px; }
+.stu-hero-top { display: flex; gap: 8px; align-items: center; }
+.stu-hero .meta { overflow-wrap: anywhere; }
+.profile-rank { flex: none; text-align: right; }
+.stu-hero .att-progress { margin: 0; }
+.exam-chips { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); }
+.exam-chip { padding: 5px; }
+.weak-box { background: var(--card); border-color: var(--amber-line); }
+.weak-box li, .weak-box .tip { color: var(--ink-2); }
+.warn-tag, .sr-drop { color: var(--red); background: var(--red-soft); }
+.chart-grid { stroke: var(--inset-line); }
+.chart-dot { fill: #F5F7FA; stroke: var(--brand); }
+.chart-dot.latest { stroke-width: 2.5; }
+.chart-wrap { background: var(--bg-soft); border-color: var(--inset-line); }
 
 </style>
 <link rel="manifest" href="./manifest.json" />
@@ -786,14 +897,17 @@ button:focus-visible, summary:focus-visible { outline: 2px solid var(--brand); o
   <div class="appbar-in">
     <div class="appbar-title">
       <strong id="pageTitle">课堂点名</strong>
-      <small id="pageSub">温州体育中考 · 40 分</small>
+      <small id="pageSub"></small>
     </div>
+    <div class="appbar-actions">
+    <button class="icon-btn" data-action="toggle-theme" aria-label="切换至日间主题"></button>
     <button class="icon-btn" data-action="open-settings" aria-label="设置">
       <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
         <path d="M4 7h9" /><path d="M17 7h3" /><path d="M4 12h4" /><path d="M12 12h8" /><path d="M4 17h7" /><path d="M15 17h5" />
         <circle cx="15" cy="7" r="2" /><circle cx="10" cy="12" r="2" /><circle cx="13" cy="17" r="2" />
       </svg>
     </button>
+    </div>
   </div>
 </header>
 
@@ -935,7 +1049,6 @@ const STATUSES = [
   { key: 'absent', label: '缺勤' },
 ];
 const STATUS_LABEL = { unmarked: '未点到', ...Object.fromEntries(STATUSES.map(s => [s.key, s.label])) };
-const STATUS_COLOR = { unmarked: '#6b7c79', present: '#0b7a5c', late: '#b45309', leave: '#1d4ed8', excused: '#6d28d9', absent: '#b91c1c' };
 
 const ITEMS = {
   run1000: { key: 'run1000', name: '1000米', short: '1000米', unit: '', type: 'time', better: 'low', cat: 'endurance', gender: '男', range: [150, 600], rangeText: '2:30–10:00', ph: '4:30' },
@@ -1101,7 +1214,6 @@ const ICONS = {
 const TABS = [
   { view: 'attendance', label: '点名', icon: 'check' },
   { view: 'tests', label: '中考', icon: 'clipboard' },
-  { view: 'roster', label: '班级', icon: 'users' },
   { view: 'records', label: '记录', icon: 'list' },
 ];
 
@@ -1163,12 +1275,16 @@ function pinyinInitials(name) {
   pyCache.set(key, out);
   return out;
 }
-function matchStudent(s, q) {
-  if (!q) return true;
-  const query = String(q).trim().toLowerCase();
+function studentQuery(q) {
+  return halfWidth(q).trim().toLowerCase().replace(/^(\d+)\s*号$/, '$1');
+}
+function matchStudent(s, q, no) {
+  const query = studentQuery(q);
   if (!query) return true;
-  if (String(s.name || '').toLowerCase().includes(query)) return true;
-  return pinyinInitials(s.name).includes(query.replace(/\s+/g, ''));
+  return String(s.name || '').toLowerCase().includes(query)
+    || pinyinInitials(s.name).includes(query.replace(/\s+/g, ''))
+    || (/^\d+$/.test(query) && !!no && Number(no) === Number(query))
+    || halfWidth(s.sno || '').toLowerCase().includes(query);
 }
 
 /* ============================== 存储 ================================== */
@@ -1177,7 +1293,7 @@ function storageAvailable() {
 }
 const storageOK = storageAvailable();
 function emptyDB() {
-  return { version: 2, groups: [], students: [], attendance: [], results: [], timetable: [], settings: { lastBackupAt: 0, directScore: true, integerScore: true, warnItem: 8, warnTotal: 36 } };
+  return { version: 2, groups: [], students: [], attendance: [], results: [], timetable: [], settings: { lastBackupAt: 0, directScore: true, integerScore: true, warnItem: 8, warnTotal: 36, theme: 'dark' } };
 }
 
 function reasonStatus(status) {
@@ -1260,6 +1376,7 @@ function normalizeDB(d) {
     title: e.title || '',
   })).filter(e => e.weekday >= 1 && e.weekday <= 7 && gids.has(e.groupId) && e.start && e.end);
   out.settings.lastBackupAt = (d.settings && d.settings.lastBackupAt) || 0;
+  out.settings.theme = d.settings?.theme === 'light' ? 'light' : 'dark';
   const wi = Number(d.settings?.warnItem ?? 8);
   const wt = Number(d.settings?.warnTotal ?? 36);
   out.settings.warnItem = Number.isFinite(wi) ? clamp(wi, 0, 10) : 8;
@@ -1446,30 +1563,29 @@ function bestOf(sid, key) {
 }
 function attemptsOf(sid, key) {
   return db.results.filter(r => r.studentId === sid && r.itemKey === key)
-    .sort((a, b) => String(a.date).localeCompare(String(b.date)) || (a.createdAt - b.createdAt));
+    .sort((a, b) => String(a.date).localeCompare(String(b.date)) || ((a.createdAt || 0) - (b.createdAt || 0)));
 }
+function latestOf(sid, key) { return attemptsOf(sid, key).at(-1) || null; }
 function studentCard(s, gid) {
   const keys = studentItemKeys(s);
   const examSet = new Set(keys);
   const otherKeySet = new Set(db.results.filter(r => r.studentId === s.id && !examSet.has(r.itemKey)).map(r => r.itemKey));
-  const others = ENTRY_ORDER.filter(k => otherKeySet.has(k)).map(k => {
-    const best = bestOf(s.id, k);
-    return { key: k, item: ITEMS[k], best, score: best ? resultScore(best, s.gender) : null };
-  });
+  const itemRow = key => {
+    const latest = latestOf(s.id, key);
+    return { key, item: ITEMS[key], latest, best: bestOf(s.id, key), score: latest ? resultScore(latest, s.gender) : null };
+  };
+  const others = ENTRY_ORDER.filter(k => otherKeySet.has(k)).map(itemRow);
   if (!keys.length) {
     return { s, configured: false, rows: [], total: 0, measured: 0, weakest: null, weakestAll: [], missing: [], others };
   }
-  const rows = keys.map(k => {
-    const best = bestOf(s.id, k);
-    return { key: k, item: ITEMS[k], best, score: best ? resultScore(best, s.gender) : null };
-  });
+  const rows = keys.map(itemRow);
   const total = rows.reduce((a, r) => a + (r.score == null ? 0 : r.score), 0);
-  const measured = rows.filter(r => r.best).length;
+  const measured = rows.filter(r => r.latest).length;
   const scored = rows.filter(r => r.score != null);
   const minScore = scored.length ? Math.min(...scored.map(r => r.score)) : null;
   const weakestAll = minScore == null ? [] : scored.filter(r => r.score === minScore);
   const weakest = weakestAll[0] || null;
-  return { s, configured: true, rows, total: Math.round(total * 10) / 10, measured, weakest, weakestAll, missing: rows.filter(r => !r.best), others };
+  return { s, configured: true, rows, total: Math.round(total * 10) / 10, measured, weakest, weakestAll, missing: rows.filter(r => !r.latest), others };
 }
 function classCards(gid) { return studentsOf(gid).map(s => studentCard(s, gid)); }
 function classRank(gid, sid) {
@@ -1482,9 +1598,9 @@ function warningReasons(card) {
   const limItem = Number(db.settings.warnItem);
   const limTotal = Number(db.settings.warnTotal);
   const reasons = card.rows.filter(r => r.score != null && r.score < limItem)
-    .map(r => `${r.item.short}最好 ${fmtScore(r.score)} 分，低于 ${fmtScore(limItem)} 分`);
+    .map(r => `${r.item.short}最近 ${fmtScore(r.score)} 分，低于 ${fmtScore(limItem)} 分`);
   if (card.measured === 4 && card.total < limTotal) {
-    reasons.push(`四项最好合计 ${fmtScore(card.total)} 分，低于 ${fmtScore(limTotal)} 分`);
+    reasons.push(`四项最近成绩合计 ${fmtScore(card.total)} 分，低于 ${fmtScore(limTotal)} 分`);
   }
   return reasons;
 }
@@ -1492,7 +1608,7 @@ function isWarningCard(card) {
   return warningReasons(card).length > 0;
 }
 function classWarningsHTML(cards) {
-  return `<details class="warn-box"><summary>预警 ${cards.length} 人 · 按最好成绩统计</summary><div>
+  return `<details class="warn-box"><summary>预警 ${cards.length} 人 · 按最近成绩统计</summary><div>
     ${cards.map(c => `<span>${esc(c.s.name)} · ${warningReasons(c).join('；')}</span>`).join('')}
     </div><button class="link-btn" data-action="warn-settings">调整阈值</button></details>`;
 }
@@ -1638,13 +1754,12 @@ function emptyAtt() {
   return { groupId: null, date: localISO(), period: '体育课', key: '', records: {}, notes: {}, status: 'present', sessionId: null, dirty: false, manual: false, slot: null, query: '' };
 }
 function emptyTest() {
-  return { groupId: null, date: localISO(), item: 'run1000', tab: 'entry', filter: 'all', sort: 'total', focus: null, query: '' };
+  return { groupId: null, date: localISO(), item: 'run1000', tab: 'entry', filter: 'all', sort: 'total', focus: null, query: '', studentQuery: '', warningsOnly: false };
 }
 const state = {
   view: 'attendance',
   att: emptyAtt(),
   test: emptyTest(),
-  roster: { groupId: null, query: '', warningsOnly: false },
   rec: { tab: 'att' },
 };
 
@@ -1652,7 +1767,8 @@ const state = {
 function render() {
   const app = $('#app');
   if (!app) return;
-  document.body.classList.toggle('no-bar', state.view !== 'attendance' && state.view !== 'tests');
+  applyTheme();
+  document.body.classList.toggle('no-bar', state.view !== 'attendance' && !(state.view === 'tests' && state.test.tab === 'entry'));
   let html = '';
   if (!storageOK) {
     html += `<div class="backup-alert">${icon('x')}<span>浏览器不允许本地存储，数据无法保存。请关闭无痕模式，或换 Chrome / Edge / 华为浏览器。</span></div>`;
@@ -1661,17 +1777,39 @@ function render() {
   app.innerHTML = html;
   renderTabs();
   updateHeader();
-  if (state.view === 'roster') {
-    initSwipeCards();
-    const search = $('#rosterSearch');
-    if (search && state.roster.groupId) updateRosterSearch(search);
+  const search = $('#testStudentSearch');
+  if (search) filterStudentCards(search.value);
+  const itemBar = $('#itemBar');
+  const activeItem = itemBar?.querySelector('.chip.active');
+  if (activeItem) {
+    const track = itemBar.getBoundingClientRect();
+    const chip = activeItem.getBoundingClientRect();
+    if (chip.right > track.right) itemBar.scrollLeft += chip.right - track.right + 8;
   }
 }
 
+function applyTheme() {
+  const light = db.settings.theme === 'light';
+  document.documentElement.dataset.theme = light ? 'light' : 'dark';
+  $('meta[name="theme-color"]').content = light ? '#F5F6F8' : '#0B0C0E';
+  const button = $('[data-action="toggle-theme"]');
+  button.setAttribute('aria-label', light ? '切换至暗黑主题' : '切换至日间主题');
+  button.innerHTML = `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" aria-hidden="true">
+    ${light ? '<path d="M20.5 15.3A8.6 8.6 0 0 1 8.7 3.5 8.7 8.7 0 1 0 20.5 15.3Z"/>' : '<circle cx="12" cy="12" r="4"/><path d="M12 2v2m0 16v2M2 12h2m16 0h2M5 5l1.5 1.5m11 11L19 19M5 19l1.5-1.5m11-11L19 5"/>'}
+  </svg>`;
+}
+
+const dismissedReminders = new Set();
+function reminderHTML(id, label, action, button) {
+  if (dismissedReminders.has(id)) return '';
+  return `<div class="reminder-pill" data-reminder="${id}"><span>${label}</span>
+    <button class="link-btn" data-action="${action}">${button}</button>
+    <button class="reminder-close" data-action="dismiss-reminder" data-id="${id}" aria-label="关闭提醒">${icon('x')}</button>
+  </div>`;
+}
 function currentView() {
   switch (state.view) {
     case 'tests': return renderTests();
-    case 'roster': return renderRoster();
     case 'records': return renderRecords();
     default: return renderAttendance();
   }
@@ -1693,17 +1831,14 @@ function updateHeader() {
   if (state.view === 'attendance') {
     const g = groupById(state.att.groupId);
     title.textContent = '课堂点名';
-    sub.textContent = g ? `${g.name} · ${dateLabel(state.att.date)}` : '在册出勤 · 请假 / 见习单列';
+    sub.textContent = g ? `${g.name} · ${state.att.date.slice(5).replace('-', '/')}` : '';
   } else if (state.view === 'tests') {
     const g = groupById(state.test.groupId);
     title.textContent = '中考成绩';
-    sub.textContent = g ? `${g.name} · ${state.test.date.slice(5).replace('-', '/')}` : '温州体育中考 · 4 项 40 分';
-  } else if (state.view === 'roster') {
-    title.textContent = '班级与名单';
-    sub.textContent = `${db.groups.length} 个班级 · ${db.students.length} 名学生`;
+    sub.textContent = g ? `${g.name} · ${state.test.date.slice(5).replace('-', '/')}` : '';
   } else {
     title.textContent = '记录与导出';
-    sub.textContent = '点名表 · 成绩单 · 备份';
+    sub.textContent = '';
   }
 }
 
@@ -1714,19 +1849,23 @@ function go(view) {
   window.scrollTo({ top: 0 });
 }
 
+function selectTestGroup(gid) {
+  Object.assign(state.test, { groupId: gid, item: 'run1000', focus: null, query: '', studentQuery: '', warningsOnly: false });
+}
+
+function showClassStudents(gid) {
+  selectTestGroup(gid);
+  state.test.tab = 'students';
+  closeSheet();
+  go('tests');
+}
+
 /* ============================== 空状态 / 示例 ========================= */
-function onboarding(kind) {
-  const isAtt = kind === 'attendance' || kind === 'roster';
+function onboarding() {
   return `
-  <section class="hero-card">
-    <span class="eyebrow">${icon('spark')}手机端 · 离线可用</span>
-    <h2>${isAtt ? '先建一个班，30 秒开始点名' : '先建班，再录中考'}</h2>
-    <p>点名按“在册人数”算出勤率，请假、见习单独列出；中考按温州体育中考 4 项 10 分制自动算分。</p>
-  </section>
   <section class="card empty">
     <div class="e-ico">${icon('users')}</div>
     <h3>还没有班级</h3>
-    <p>建班后可以直接粘贴整份名单，也可以先载入示例数据看看效果。</p>
     <div class="e-actions">
       <button class="btn primary" data-action="new-group">${icon('plus')}新建班级</button>
       <button class="btn ghost" data-action="seed-demo">载入示例数据</button>
@@ -1829,11 +1968,11 @@ function scheduleBarHTML() {
     return `<div class="schedule-bar manual"><div class="sb-main"><span>手动选班</span><b>${g ? esc(lessonGroupName(g)) : '—'}</b><small>${esc(state.att.period)}</small></div><button class="btn ghost sm" data-action="auto-class">恢复按课表</button><button class="btn soft sm" data-action="open-timetable">课表</button></div>`;
   }
   if (!db.timetable.length) {
-    return `<div class="schedule-bar empty"><div class="sb-main"><b>还没导入课表</b></div><button class="btn soft sm" data-action="open-timetable">导入课表</button></div>`;
+    return reminderHTML('timetable', '尚未导入课表', 'open-timetable', '导入');
   }
   const slot = state.att.slot;
   if (!slot) {
-    return `<div class="schedule-bar empty"><div class="sb-main"><b>当前时间没有课</b><span>可手动选班，或查看课表</span></div><button class="btn soft sm" data-action="open-timetable">课表</button></div>`;
+    return `<div class="schedule-bar empty"><div class="sb-main"><b>当前无课</b></div><button class="link-btn" data-action="open-timetable">课表</button></div>`;
   }
   const e = slot.entry;
   const g = groupById(e.groupId);
@@ -2131,11 +2270,11 @@ function groupOptions(selected) {
 }
 
 function renderAttendance() {
-  if (!db.groups.length) return onboarding('attendance');
+  if (!db.groups.length) return onboarding();
   applyAutoClass();
   syncAtt();
   const g = groupById(state.att.groupId);
-  if (!g) return onboarding('attendance');
+  if (!g) return onboarding();
 
   const members = sortStudents(studentsOf(g.id));
   const nums = classNumbers(g.id);
@@ -2149,18 +2288,17 @@ function renderAttendance() {
   }).join('');
   return `
     ${scheduleBarHTML()}
-    ${backupNeeded() ? `<div class="backup-alert compact">${icon('download')}<span>本机数据待备份</span><button class="link-btn" data-action="open-transfer">去备份</button></div>` : ''}
+    ${backupNeeded() ? reminderHTML('backup', '本机数据待备份', 'open-transfer', '备份') : ''}
     <div class="filterbar">
       <select class="sel" data-sel="att-group">${groupOptions(g.id)}</select>
       <input class="date-input" type="date" data-sel="att-date" value="${state.att.date}">
     </div>
 
-    <section class="card att-hero" id="attHero">${attHeroHTML(g, c, state.att.records)}</section>
+    <section class="card att-hero" id="attHero">${attHeroHTML(c)}</section>
 
     <div class="att-tools">
       <button class="btn soft sm${c.total > 0 && c.present === c.total ? ' is-complete' : ''}" data-action="all-present">全部到齐</button>
-      <button class="btn soft sm" data-action="class-entry"><span>给本班<br>录入成绩</span></button>
-      <span class="small att-tools-hint">点名字选状态 · <span id="attMarked">${c.total - c.unmarked}/${c.total}</span></span>
+      <button class="btn soft sm" data-action="class-entry">录入成绩</button>
     </div>
     <div class="entry-search search-box">
       ${icon('search')}
@@ -2170,7 +2308,7 @@ function renderAttendance() {
     ${members.length
       ? `<div class="student-grid ${shownCount === 1 ? 'single' : ''}" id="attGrid">${tiles}</div>
          <div class="entry-hint" id="attNoMatch" style="display:${q && !shownCount ? 'block' : 'none'}">没有找到「${esc(q)}」的学生。</div>`
-      : `<div class="card empty"><div class="e-ico">${icon('users')}</div><h3>这个班还没有学生</h3><p>去「班级」里添加或粘贴名单。</p><div class="e-actions"><button class="btn primary" data-action="go-roster">去添加</button></div></div>`}
+      : `<div class="card empty"><div class="e-ico">${icon('users')}</div><h3>这个班还没有学生</h3><div class="e-actions"><button class="btn primary" data-action="add-student" data-gid="${g.id}">去添加</button><button class="btn ghost" data-action="import-students" data-gid="${g.id}">导入名单</button></div></div>`}
 
     ${actionBar(c)}`;
 }
@@ -2178,39 +2316,27 @@ function renderAttendance() {
 function actionBar(c) {
   return `<div class="actionbar">
     <div class="ab-info ${c.unmarked ? 'warn' : ''}">${c.unmarked ? `<b>${c.unmarked}</b> 人未点到` : '<b>全部</b> 已点到'}</div>
+    ${c.leave || c.excused ? '<button class="link-btn" data-action="copy-absence">复制请假 / 见习</button>' : ''}
     <button class="btn primary" data-action="save-att">保存点名</button>
   </div>`;
 }
 
-function attHeroHTML(g, c, records) {
-  const members = studentsOf(g.id);
-  const leave = members.filter(s => records[s.id] === 'leave').map(s => attendanceName(s, state.att));
-  const excused = members.filter(s => records[s.id] === 'excused').map(s => attendanceName(s, state.att));
+function attHeroHTML(c) {
   const rateText = Number.isInteger(c.rate) ? c.rate : c.rate.toFixed(1);
   return `
-    <div class="att-progress" role="progressbar" aria-label="出勤率" aria-valuenow="${c.rate}"><span style="width:${c.rate}%"></span></div>
     <div class="rate-row">
       <span class="rate-big">${rateText}%</span>
       <span class="rate-label">出勤率</span>
-      <span class="rate-side"><b>${c.actual}/${c.total}</b>实到 / 在册</span>
+      <span class="rate-side">${esc(state.att.date.slice(5).replace('-', '/'))}</span>
     </div>
+    <div class="att-progress" role="progressbar" aria-label="出勤率" aria-valuenow="${c.rate}"><span style="width:${c.rate}%"></span></div>
     <div class="att-nums">
       <div class="att-num"><b>${c.total}</b><span>在册</span></div>
-      <div class="att-num"><b>${c.present}</b><span>出勤</span></div>
-      <div class="att-num"><b>${c.late}</b><span>迟到</span></div>
+      <div class="att-num"><b>${c.actual}</b><span>出勤</span></div>
       <div class="att-num leave"><b>${c.leave}</b><span>请假</span></div>
       <div class="att-num excused"><b>${c.excused}</b><span>见习</span></div>
-      <div class="att-num unmarked"><b>${c.unmarked}</b><span>未点到</span></div>
-    </div>
-    ${(leave.length || excused.length) ? `
-      <div class="absence-line">
-        <div class="txt">
-          ${leave.length ? `<b>请假 ${leave.length}</b>：${esc(leave.join('、'))}` : ''}
-          ${leave.length && excused.length ? '<br>' : ''}
-          ${excused.length ? `<b>见习 ${excused.length}</b>：${esc(excused.join('、'))}` : ''}
-        </div>
-        <button class="link-btn" data-action="copy-absence">复制</button>
-      </div>` : ''}`;
+      <div class="att-num"><b>${c.unmarked}</b><span>未点</span></div>
+    </div>`;
 }
 
 function attTile(s, st, no, hidden) {
@@ -2229,11 +2355,9 @@ function refreshAtt() {
   if (!g) return;
   const c = attCounts(g.id, state.att.records);
   const hero = $('#attHero');
-  if (hero) hero.innerHTML = attHeroHTML(g, c, state.att.records);
+  if (hero) hero.innerHTML = attHeroHTML(c);
   const allPresent = $('.att-tools [data-action="all-present"]');
   if (allPresent) allPresent.classList.toggle('is-complete', c.total > 0 && c.present === c.total);
-  const marked = $('#attMarked');
-  if (marked) marked.textContent = `${c.total - c.unmarked}/${c.total}`;
   const bar = $('.actionbar');
   if (bar) bar.outerHTML = actionBar(c);
   const grid = $('#attGrid');
@@ -2406,15 +2530,15 @@ function syncTest() {
 }
 
 function renderTests() {
-  if (!db.groups.length) return onboarding('tests');
+  if (!db.groups.length) return onboarding();
   syncTest();
   const g = groupById(state.test.groupId);
-  if (!g) return onboarding('tests');
+  if (!g) return onboarding();
   return `
     <div class="filterbar">
       <select class="sel" data-sel="test-group">${groupOptions(g.id)}</select>
+      ${state.test.tab === 'students' ? `<button class="btn soft sm" data-action="manage-group" data-gid="${g.id}" aria-label="管理班级">管理</button>` : ''}
       <input class="date-input" type="date" data-sel="test-date" value="${state.test.date}">
-      <span></span>
     </div>
     <div class="seg">
       <button class="${state.test.tab === 'entry' ? 'active' : ''}" data-action="test-tab" data-tab="entry">成绩录入</button>
@@ -2439,7 +2563,6 @@ function entryProgress(g) {
 
 function renderEntry(g) {
   const key = state.test.item;
-  const item = ITEMS[key];
   const all = entryCandidates(g.id, key);
   const exam = all.filter(s => isExamItem(s, key, g.id));
   let students = all;
@@ -2459,11 +2582,11 @@ function renderEntry(g) {
   const nums = classNumbers(g.id);
   const q = String(state.test.query || '').trim();
   let shownCount = 0;
+  const mixed = exam.length > 0 && exam.length < all.length && state.test.filter !== 'exam';
   const rows = students.map(s => {
-    const best = bestOf(s.id, key);
     const hidden = !entryMatches(s, q, nums[s.id]);
     if (!hidden) shownCount += 1;
-    return entryRow(s, key, best, isExamItem(s, key, g.id), nums[s.id], hidden);
+    return entryRow(s, key, mixed && isExamItem(s, key, g.id), nums[s.id], hidden);
   }).join('');
   const chipKeys = ENTRY_ORDER.filter(k => entryCandidates(g.id, k).length > 0);
 
@@ -2494,27 +2617,11 @@ function renderEntry(g) {
       ${rows || `<div class="entry-hint">这个项目没有需要录入的学生。</div>`}
     </div>
     <div class="entry-hint" id="entryNoMatch" style="display:${q && !shownCount ? 'block' : 'none'}">没有找到「${esc(q)}」的学生。</div>
-    <div class="entry-hint" id="entryHint">
-      ${item.direct ? '直接填整数 0–10，打几分就是几分。' : item.type === 'time' ? '时间可填 4:30、4.30、4.30.5 或 430。' : `成绩范围 ${item.rangeText}。`}
-      标「登记」的成绩只存档，不计入中考总分。点学生姓名可查看档案。
-    </div>`;
-}
-
-function rosterQuery(q) {
-  return halfWidth(q).trim().replace(/号$/, '').trim().toLowerCase();
-}
-
-function matchRosterStudent(s, q, no) {
-  const query = rosterQuery(q);
-  if (!query) return true;
-  return String(s.name || '').toLowerCase().includes(query)
-    || pinyinInitials(s.name).toLowerCase().includes(query)
-    || (/^\d+$/.test(query) && no && Number(no) === Number(query))
-    || String(s.sno || '').toLowerCase().includes(query);
+    <div class="entry-hint err" id="entryHint" role="status"></div>`;
 }
 
 function entryMatches(s, q, no) {
-  return matchRosterStudent(s, q, no);
+  return matchStudent(s, q, no);
 }
 
 function filterEntryRows(q) {
@@ -2554,36 +2661,18 @@ function filterAttTiles(q) {
 function entryResult(sid, key) {
   return db.results.find(r => r.groupId === state.test.groupId && r.studentId === sid && r.itemKey === key && r.date === state.test.date);
 }
-function entryFeedback(s, key, best, current, isExam) {
-  const latest = attemptsOf(s.id, key).at(-1);
-  const format = result => {
-    if (!result) return '—';
-    const value = resultValue(result);
-    if (ITEMS[key].direct || result.valueType === 'score') return value;
-    return `${value} → ${fmtScore(resultScore(result, s.gender))} 分`;
-  };
-  const score = current ? resultScore(current, s.gender) : null;
-  const warning = isExam && score != null && score < db.settings.warnItem;
-  const isLatest = current && current.id === latest?.id;
-  const warningHTML = warning ? `<strong class="er-warning">低于 ${fmtScore(db.settings.warnItem)} 分</strong>` : '';
-  return `<div>最好一次 <b>${format(best)}</b></div>
-    <div>最近一次 <b>${format(latest)}</b>${isLatest ? warningHTML : ''}</div>
-    ${current && !isLatest ? `<div>本次录入 <b>${format(current)}</b>${warningHTML}</div>` : ''}`;
-}
-function entryRow(s, key, best, isExam, no, hidden) {
+function entryRow(s, key, showExam, no, hidden) {
   const item = ITEMS[key];
   const current = entryResult(s.id, key);
   const value = current && current.valueType !== 'score' ? inputValue(key, current.value) : '';
-  return `<div class="entry-row ${best ? 'filled' : ''} ${hidden ? 'hidden' : ''}" data-row="${s.id}" data-no="${esc(no || '')}" data-name="${esc(s.name)}">
-    <div class="er-name" data-action="open-profile" data-id="${s.id}" data-gid="${state.test.groupId}">
-      <b>${esc(s.name)}${isExam ? '<span class="tag-exam">计分</span>' : '<span class="tag-extra">登记</span>'}<span class="er-link">›</span></b>
-      <small>${esc(no || '')}${no ? ' · ' : ''}${s.gender || ''}</small>
-    </div>
-    <label class="er-field">${key === 'longjump' ? '<span>距离（厘米）</span>' : ''}
-      <input class="er-input" data-entry="${s.id}" data-item="${key}" inputmode="decimal" enterkeyhint="next"
-        aria-label="${key === 'longjump' ? '距离（厘米）' : item.name}" value="${value}" placeholder="${item.ph || '—'}" autocomplete="off">
-    </label>
-    <div class="er-feedback" data-score="${s.id}" aria-live="polite">${entryFeedback(s, key, best, current, isExam)}</div>
+  return `<div class="entry-row ${current ? 'filled' : ''} ${hidden ? 'hidden' : ''}" data-row="${s.id}" data-no="${esc(no || '')}" data-name="${esc(s.name)}">
+    <button type="button" class="er-name" data-action="open-profile" data-id="${s.id}" data-gid="${state.test.groupId}">
+      <small>${esc(no || '')}</small><b>${esc(s.name)}</b>${showExam ? '<span class="tag-exam">计分</span>' : ''}
+    </button>
+    <input class="er-input" data-entry="${s.id}" data-item="${key}" inputmode="decimal" enterkeyhint="next"
+      aria-label="${esc(s.name)} ${key === 'longjump' ? '距离（厘米）' : item.name}" value="${value}"
+      placeholder="${key === 'longjump' ? item.ph + ' 厘米' : item.ph || '—'}" autocomplete="off">
+    <div class="er-feedback" data-score="${s.id}" aria-live="polite"></div>
   </div>`;
 }
 
@@ -2591,10 +2680,17 @@ function updateEntryRow(sid, key) {
   const row = document.querySelector(`.entry-row[data-row="${sid}"]`);
   const s = studentById(sid);
   if (!row || !s) return;
-  const best = bestOf(sid, key);
-  row.classList.toggle('filled', !!best);
+  const current = entryResult(sid, key);
+  row.classList.toggle('filled', !!current);
+  const previous = $('#entryList .er-feedback:not(:empty)');
+  if (previous) previous.textContent = '';
   const cell = row.querySelector('[data-score]');
-  if (cell) cell.innerHTML = entryFeedback(s, key, best, entryResult(sid, key), isExamItem(s, key, state.test.groupId));
+  if (cell && current) {
+    const score = resultScore(current, s.gender);
+    const warning = isExamItem(s, key, state.test.groupId) && score != null && score < db.settings.warnItem;
+    const points = ITEMS[key].direct || score == null ? '' : ` → ${fmtScore(score)} 分`;
+    cell.innerHTML = `本次 <b>${resultValue(current)}${points}</b>${warning ? `<strong class="er-warning">预警 · 低于 ${fmtScore(db.settings.warnItem)} 分</strong>` : ''}`;
+  }
   const g = groupById(state.test.groupId);
   const summary = $('.test-summary');
   if (summary && g) {
@@ -2634,8 +2730,7 @@ function commitEntry(input) {
   input.defaultValue = input.value;
   updateEntryRow(sid, key);
   if (hint) {
-    hint.textContent = (ITEMS[key].direct ? '直接填整数 0–10，打几分就是几分。' : ITEMS[key].type === 'time' ? '时间可填 4:30、4.30、4.30.5 或 430，小数按 0.1 秒记。' : `成绩范围 ${ITEMS[key].rangeText}`) + ' 点学生姓名可查看档案。';
-    hint.classList.remove('err');
+    hint.textContent = '';
   }
   const s = studentById(sid);
   toast(`已录入：${s ? s.name : '学生'} · ${ITEMS[key].short} ${displayValue(key, res.value)}`);
@@ -2719,30 +2814,53 @@ function addResult(groupId, studentId, key, value, date, target = db) {
 
 function renderStudentList(g) {
   const cards = classCards(g.id);
+  const numbers = classNumbers(g.id);
+  const warnings = cards.filter(isWarningCard);
+  const warnedIds = new Set(warnings.map(c => c.s.id));
   const configured = cards.filter(c => c.configured);
   const complete = configured.filter(c => c.measured === 4);
   const avg = complete.length ? complete.reduce((a, c) => a + c.total, 0) / complete.length : 0;
   const unset = cards.filter(c => !c.configured).length;
-  const order = state.test.sort === 'name'
-    ? cards.slice().sort((a, b) => (a.configured === b.configured ? 0 : (a.configured ? -1 : 1)) || a.s.name.localeCompare(b.s.name, 'zh-Hans-CN'))
-    : cards.slice().sort((a, b) => (a.configured === b.configured ? 0 : (a.configured ? -1 : 1)) || b.total - a.total);
+  const byName = (a, b) => a.s.name.localeCompare(b.s.name, 'zh-Hans-CN');
+  const order = cards.slice().sort((a, b) => {
+    if (state.test.sort === 'number') return Number(numbers[a.s.id]) - Number(numbers[b.s.id]);
+    if (state.test.sort === 'name') return byName(a, b);
+    return Number(b.configured) - Number(a.configured) || b.total - a.total || byName(a, b);
+  });
   const keys = classExamKeys(g.id);
   const focusKey = keys.includes(state.test.focus) ? state.test.focus : keys[0];
   const focusList = focusKey ? cards
-    .filter(c => c.rows.some(r => r.key === focusKey && r.best))
+    .filter(c => c.rows.some(r => r.key === focusKey && r.latest))
     .map(c => {
       const row = c.rows.find(r => r.key === focusKey);
-      return { name: c.s.name, best: row.best, score: row.score };
+      return { name: c.s.name, latest: row.latest, score: row.score };
     })
     .sort((a, b) => a.score - b.score)
     .slice(0, 5) : [];
 
+  const missingGender = cards.filter(c => !c.s.gender).length;
   return `
+    <div class="student-list-controls">
+      <div class="chipbar">
+        ${[['total', '按总分'], ['number', '按序号'], ['name', '按姓名']].map(([sort, label]) =>
+          `<button class="chip ${state.test.sort === sort ? 'active' : ''}" data-action="sort-students" data-sort="${sort}" aria-pressed="${state.test.sort === sort}">${label}</button>`).join('')}
+      </div>
+      <div class="chipbar">
+        <button class="chip ${state.test.warningsOnly ? '' : 'active'}" data-action="filter-students" data-filter="all" aria-pressed="${!state.test.warningsOnly}">全部 ${cards.length}</button>
+        <button class="chip ${state.test.warningsOnly ? 'active' : ''}" data-action="filter-students" data-filter="warnings" aria-pressed="${state.test.warningsOnly}">只看预警 ${warnings.length}</button>
+      </div>
+      <div class="search-box student-search">${icon('search')}
+        <input id="testStudentSearch" value="${esc(state.test.studentQuery)}" aria-label="搜索本班学生" placeholder="搜学生：姓名 / 拼音缩写 / 序号 / 学号" autocomplete="off" enterkeyhint="search">
+        <button class="icon-mini" data-action="clear-student-search" aria-label="清空搜索" hidden>×</button>
+      </div>
+    </div>
+    <div id="studentOverview">
+    ${missingGender ? `<div class="backup-alert compact">${icon('users')}<span>${missingGender} 人未填写性别</span><button class="link-btn" data-action="fix-gender" data-gid="${g.id}">补性别</button></div>` : ''}
     ${unset ? `<div class="backup-alert">${icon('clipboard')}<span>还有 ${unset} 人没设置中考项目，成绩不会计入总分。</span><button class="link-btn" data-action="category-picker" data-gid="${g.id}">去设置</button></div>` : ''}
-    ${cards.some(isWarningCard) ? classWarningsHTML(cards.filter(isWarningCard)) : ''}
+    ${warnings.length ? classWarningsHTML(warnings) : ''}
     <div class="card test-summary">
       <div class="ts-item"><b>${complete.length}<small>/${cards.length}</small></b><span>四项完成</span></div>
-      <div class="ts-item"><b>${avg ? avg.toFixed(1) : '—'}</b><span>平均总分</span></div>
+      <div class="ts-item"><b>${complete.length ? avg.toFixed(1) : '—'}</b><span>平均总分</span></div>
       <div class="ts-item"><b>${unset}</b><span>未设置</span></div>
     </div>
     ${focusKey ? `<div class="card focus-card">
@@ -2754,30 +2872,50 @@ function renderStudentList(g) {
       </div>
       ${focusList.length ? focusList.map(f => `<div class="focus-row">
         <span class="fr-name">${esc(f.name)}</span>
-        <span class="fr-val">${resultValue(f.best)}</span>
+        <span class="fr-val">${resultValue(f.latest)}</span>
         <span class="fr-score">${fmtScore(f.score)}</span>
       </div>`).join('') : '<div class="entry-hint">还没有这个项目的成绩。</div>'}
     </div>` : ''}
-    <div class="chipbar">
-      <button class="chip ${state.test.sort === 'total' ? 'active' : ''}" data-action="sort-students" data-sort="total">按总分</button>
-      <button class="chip ${state.test.sort === 'name' ? 'active' : ''}" data-action="sort-students" data-sort="name">按姓名</button>
     </div>
-    <div>
-      ${order.map(c => studentCardHTML(c, g.id)).join('') || '<div class="card empty"><p>还没有学生。</p></div>'}
+    <div id="testStudentList">
+      ${order.map(c => studentCardHTML(c, g.id, numbers[c.s.id], warnedIds.has(c.s.id))).join('')}
+      <p class="entry-hint" id="testStudentEmpty" role="status" hidden></p>
     </div>`;
 }
 
-function studentCardHTML(c, gid) {
+function filterStudentCards(value) {
+  state.test.studentQuery = value;
+  const query = value.trim();
+  const clear = $('[data-action="clear-student-search"]');
+  if (clear) clear.hidden = !value;
+  $('#studentOverview').hidden = Boolean(query);
+  const cards = $$('#testStudentList .stu-card');
+  const students = new Map(studentsOf(state.test.groupId).map(s => [s.id, s]));
+  let shown = 0;
+  for (const card of cards) {
+    const s = students.get(card.dataset.id);
+    card.hidden = !s || (state.test.warningsOnly && card.dataset.warning !== 'true') || !matchStudent(s, query, card.dataset.no);
+    if (!card.hidden) shown++;
+  }
+  const empty = $('#testStudentEmpty');
+  empty.hidden = shown > 0;
+  empty.textContent = query ? `没有找到「${query}」的学生` : cards.length ? '本班暂无预警学生。' : '这个班还没有学生。';
+}
+
+function studentCardHTML(c, gid, no, warning) {
+  const attributes = `data-action="open-profile" data-id="${esc(c.s.id)}" data-gid="${esc(gid)}" data-no="${esc(no)}" data-warning="${warning}"`;
+  const name = `<span class="sc-name"><small class="sc-no">${esc(no)}</small> ${esc(c.s.name)}${warning ? '<span class="warn-tag">预警</span>' : ''}</span>`;
   if (!c.configured) {
-    return `<button class="stu-card unset" data-action="open-profile" data-id="${c.s.id}" data-gid="${gid}">
+    return `<button class="stu-card unset" ${attributes}>
       <div class="sc-top">
-        <span class="sc-name">${esc(c.s.name)}</span>
+        ${name}
         <span class="sc-total" style="color:var(--muted);font-size:13px">未设置</span>
       </div>
       <div class="sc-weak">点这里设置中考项目</div>
     </button>`;
   }
-  const chips = c.rows.map(r => `<span class="sc-chip ${r.score != null && r.score < 6 ? 'low' : ''}">${r.item.short} ${r.best ? fmtScore(r.score) : '—'}</span>`).join('');
+  const chips = c.rows.map(r => `<span class="sc-chip"><span>${r.item.short}</span><b>${fmtScore(r.score)}</b>
+    <span class="sr-bar"><i style="width:${clamp((r.score ?? 0) * 10, 0, 100)}%"></i></span></span>`).join('');
   const weak = c.missing.length
     ? `<div class="sc-weak">待测：${c.missing.map(r => r.item.short).join('、')}</div>`
     : (c.weakest
@@ -2785,9 +2923,9 @@ function studentCardHTML(c, gid) {
         ? `<div class="sc-weak">四项较均衡：<b>均 ${fmtScore(c.weakest.score)} 分</b></div>`
         : `<div class="sc-weak">短板：<b>${c.weakestAll.map(r => r.item.short).join('、')}（${fmtScore(c.weakest.score)} 分）</b></div>`)
       : '');
-  return `<button class="stu-card" data-action="open-profile" data-id="${c.s.id}" data-gid="${gid}">
+  return `<button class="stu-card" ${attributes}>
     <div class="sc-top">
-      <span class="sc-name">${esc(c.s.name)}</span>
+      ${name}
       <div class="sc-totals">
         <span class="sc-total"><small>中考总分</small> ${c.measured ? fmtScore(c.total) : '—'}${c.measured ? '<small> 分</small>' : ''}</span>
         ${c.measured < 4 ? `<small class="sc-progress">已测 ${c.measured}/4</small>` : ''}
@@ -2821,22 +2959,23 @@ function openStudentProfile(sid, gid) {
   const no = classNumber(sid, gid);
 
   const examChips = configured
-    ? card.rows.map(r => `<span class="exam-chip">${r.item.short}<b>${r.best ? fmtScore(r.score) : '—'}</b></span>`).join('')
+    ? card.rows.map(r => `<span class="exam-chip">${r.item.short}<b>${fmtScore(r.score)}</b></span>`).join('')
     : `<button class="btn soft" data-choices>${icon('clipboard')}设置中考项目</button>`;
 
   const rows = card.rows.map(r => {
     const score = r.score;
     const cls = score == null ? '' : (score >= 8 ? '' : (score >= 6 ? 'mid' : 'low'));
     const barW = score == null ? 0 : clamp(score * 10, 0, 100);
-    const attempts = attemptsOf(s.id, r.key);
-    const last = attempts.length ? attempts[attempts.length - 1] : null;
-    const sub = attempts.length
-      ? `最近 ${resultValue(last)}（${last.date.slice(5)}） · PB ${r.best ? resultValue(r.best) : '—'}（${r.best ? r.best.date.slice(5) : '—'}）`
+    const pbScore = r.best ? resultScore(r.best, s.gender) : null;
+    const drop = pbScore != null && score != null && pbScore > score
+      ? `<span class="sr-drop">较PB ↓${fmtScore(pbScore - score)}分</span>` : '';
+    const sub = r.latest
+      ? `最近 ${esc(r.latest.date.slice(5))} · PB ${resultValue(r.best)}（${fmtScore(pbScore)}分）`
       : '还没有成绩';
     return `<div class="score-row clickable" data-key="${r.key}">
       <div class="sr-top">
-        <span class="sr-name">${r.item.name}</span>
-        <span class="sr-val">${r.best ? resultValue(r.best) : '未测'}</span>
+        <span class="sr-name">${r.item.name}${drop}</span>
+        <span class="sr-val">${r.latest ? resultValue(r.latest) : '未测'}</span>
         <span class="sr-score ${cls}">${score == null ? '—' : fmtScore(score)}</span>
       </div>
       <div class="sr-bar"><i class="${cls}" style="width:${barW}%"></i></div>
@@ -2863,7 +3002,7 @@ function openStudentProfile(sid, gid) {
     </div>`;
   } else if (card.weakest) {
     const coach = COACH[card.weakest.key];
-    const good = card.weakest.score >= 7;
+    const good = card.weakest.score >= db.settings.warnItem;
     const drills = good ? coach.good : coach.weak;
     const names = card.weakestAll.map(r => r.item.name).join('、');
     weakHTML = `<div class="weak-box">
@@ -2880,28 +3019,27 @@ function openStudentProfile(sid, gid) {
       <button class="sheet-close" data-close>${icon('x')}</button>
     </div>
     <div class="stu-hero">
+      <div class="stu-hero-top">
       <div class="big">${configured ? fmtScore(card.total) : '—'}<small>/40</small></div>
       <div class="meta">
         <b>${esc(s.name)}</b>
         <span>${esc(g.name)} · ${s.gender || '未填性别'} · ${esc(no || '—')}号</span>
       </div>
-      <div style="text-align:right;font-size:11px;color:var(--muted)">班级<br>第 ${rank || '—'} / ${totalCount}</div>
-    </div>
-
-    <div class="profile-section">
-      <div class="ps-head"><h4>中考项目</h4><button class="link-btn" data-choices>调整</button></div>
+      <div class="profile-rank">班级排名<br>${rank || '—'} / ${totalCount}</div>
+      </div>
+      ${configured ? `<div class="att-progress" role="progressbar" aria-label="中考总分" aria-valuemax="40" aria-valuenow="${card.total}"><span style="width:${card.total / 40 * 100}%"></span></div>` : ''}
       <div class="exam-chips">${examChips}</div>
     </div>
 
     <div class="profile-section">
-      <div class="ps-head"><h4>成绩</h4>${configured ? '<span class="small muted">点项目看曲线</span>' : ''}</div>
+      <div class="ps-head"><h4>最近成绩</h4>${configured ? '<button class="link-btn" data-choices>调整项目</button>' : ''}</div>
       ${configured ? rows : '<p class="small muted">设置中考项目后显示四项成绩。</p>'}
       ${weakHTML}
       ${card.others.length ? `<div class="other-box">
         <h4>其他登记 <span>不计入总分</span></h4>
         ${card.others.map(r => `<div class="other-row">
           <span class="or-name">${r.item.name}</span>
-          <b>${resultValue(r.best)}</b>
+          <b>${resultValue(r.latest)}</b>
           <span class="or-score">${fmtScore(r.score)} 分</span>
         </div>`).join('')}
       </div>` : ''}
@@ -2922,6 +3060,10 @@ function openStudentProfile(sid, gid) {
       </div>`).join('')}</details>` : '<p class="small muted">还没有点名记录。</p>'}
     </div>
 
+    <div class="data-actions profile-actions">
+      <button class="btn ghost sm" data-action="edit-student" data-id="${esc(sid)}" data-gid="${esc(gid)}">编辑该生</button>
+      <button class="btn danger sm" data-action="delete-student" data-id="${esc(sid)}">删除该生</button>
+    </div>
     <div class="sheet-foot">
       <button class="btn ghost" data-makeup>记录补测</button>
       <button class="btn soft" data-share>分享给家长</button>
@@ -2945,31 +3087,36 @@ function attemptsChart(attempts, key, gender) {
   const item = ITEMS[key];
   if (!attempts.length) return '<p class="small muted" style="padding:14px">还没有测试记录。</p>';
   const byScore = key === 'longjump';
+  const shorterUp = !byScore && item.better === 'low';
   const vals = attempts.map(a => byScore ? resultScore(a, gender) : a.value);
   const min = Math.min(...vals), max = Math.max(...vals);
   const span = max - min || Math.max(1, Math.abs(max) * 0.1);
   const lo = min - span * 0.2, hi = max + span * 0.2;
-  const W = 340, H = 180, L = 42, R = 14, T = 16, B = 34;
+  const W = 340, H = 180, L = 50, R = 20, T = 24, B = 34;
   const n = attempts.length;
   const px = i => (n === 1 ? (L + W - R) / 2 : L + i * (W - L - R) / (n - 1));
-  const py = v => T + (hi - v) / (hi - lo) * (H - T - B);
-  const bestVal = item.better === 'low' ? min : max;
-  const bestIdx = vals.indexOf(bestVal);
+  const py = v => T + (shorterUp ? v - lo : hi - v) / (hi - lo) * (H - T - B);
   const pts = vals.map((v, i) => `${px(i).toFixed(1)},${py(v).toFixed(1)}`).join(' ');
   const axisVal = v => byScore ? `${fmtScore(v)}分` : (item.type === 'time' ? fmtSec(Math.round(v)) : shortVal(key, v));
-  const grid = [hi, (hi + lo) / 2, lo].map(v => `
-    <line x1="${L}" y1="${py(v).toFixed(1)}" x2="${W - R}" y2="${py(v).toFixed(1)}" stroke="#edf2f1" stroke-width="1"/>
-    <text x="${L - 6}" y="${(py(v) + 3).toFixed(1)}" text-anchor="end" class="chart-axis">${axisVal(v)}</text>`).join('');
+  const grid = [shorterUp ? lo : hi, (hi + lo) / 2, shorterUp ? hi : lo].map(v => `
+    <line x1="${L}" y1="${py(v).toFixed(1)}" x2="${W - R}" y2="${py(v).toFixed(1)}" class="chart-grid" stroke-width="1"/>
+    <text x="${L - 10}" y="${(py(v) + 3).toFixed(1)}" text-anchor="end" class="chart-axis">${axisVal(v)}</text>`).join('');
   const dots = attempts.map((a, i) => `
-    <circle cx="${px(i).toFixed(1)}" cy="${py(vals[i]).toFixed(1)}" r="${i === bestIdx ? 5 : 3.5}" fill="${i === bestIdx ? '#f2803b' : '#0b7a5c'}" stroke="#fff" stroke-width="1.5"><title>${esc(resultValue(a))}</title></circle>`).join('');
-  const valLabels = n <= 4 ? attempts.map((a, i) => `
-    <text x="${px(i).toFixed(1)}" y="${(py(vals[i]) - 9).toFixed(1)}" text-anchor="middle" class="chart-val">${byScore ? resultValue(a) : shortVal(key, a.value)}</text>`).join('') : '';
+    <circle class="chart-dot${i === n - 1 ? ' latest' : ''}" cx="${px(i).toFixed(1)}" cy="${py(vals[i]).toFixed(1)}" r="${i === n - 1 ? 5 : 3.5}" stroke-width="1.5"><title>${esc(resultValue(a))}</title></circle>`).join('');
+  const valLabels = n <= 4 ? attempts.map((a, i) => {
+    const y = py(vals[i]);
+    const anchor = n === 1 ? 'middle' : i === 0 ? 'start' : i === n - 1 ? 'end' : 'middle';
+    const labelY = y < T + 20 ? y + 16 : y - 9;
+    return `<text x="${px(i).toFixed(1)}" y="${labelY.toFixed(1)}" text-anchor="${anchor}" class="chart-val">${byScore ? resultValue(a) : shortVal(key, a.value)}</text>`;
+  }).join('') : '';
   const xLabels = n >= 1 ? `
     <text x="${px(0).toFixed(1)}" y="${H - 12}" text-anchor="start" class="chart-axis">${attempts[0].date.slice(5)}</text>
     ${n > 1 ? `<text x="${px(n - 1).toFixed(1)}" y="${H - 12}" text-anchor="end" class="chart-axis">${attempts[n - 1].date.slice(5)}</text>` : ''}` : '';
   return `<svg class="chart-svg" viewBox="0 0 ${W} ${H}" preserveAspectRatio="xMidYMid meet" role="img" aria-label="成绩曲线">
+    <defs><linearGradient id="chart-area" x2="0" y2="1"><stop offset="0%" stop-color="var(--brand)" stop-opacity=".15"/><stop offset="100%" stop-color="var(--brand)" stop-opacity="0"/></linearGradient></defs>
     ${grid}
-    <polyline points="${pts}" fill="none" stroke="#0b7a5c" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"/>
+    ${n > 1 ? `<polygon points="${px(0)},${H - B} ${pts} ${px(n - 1)},${H - B}" fill="url(#chart-area)"/>` : ''}
+    <polyline points="${pts}" fill="none" stroke="var(--brand)" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"/>
     ${dots}${valLabels}${xLabels}
   </svg>`;
 }
@@ -2994,7 +3141,7 @@ function openItemHistory(sid, key, gid, back) {
   }).join('');
   openSheet(`
     <div class="sheet-head"><h3>${item.name} · 成绩曲线</h3><button class="sheet-close" data-close>${icon('x')}</button></div>
-    <p class="small muted" style="margin-bottom:10px">${esc(s.name)} · ${s.gender || ''} · ${attempts.length} 次测试${key === 'longjump' ? ' · 纵轴为得分' : item.better === 'low' ? ' · 数值越小越好' : ' · 数值越大越好'}</p>
+    <p class="small muted" style="margin-bottom:10px">${esc(s.name)} · ${s.gender || ''} · ${attempts.length} 次测试${key === 'longjump' ? ' · 纵轴为得分' : item.better === 'low' ? ' · 时间越短越靠上（向上代表进步）' : ' · 数值越大越好'}</p>
     <div class="chart-wrap">${attemptsChart(attempts, key, s.gender)}</div>
     <div class="ih-stats">
       <div><span>最好成绩 PB</span><b>${best ? resultValue(best) : '—'}</b><small>${best ? best.date : '还没有'}</small></div>
@@ -3016,7 +3163,7 @@ function openMakeup(sid, gid, back) {
   let saved = false;
   openSheet(`
     <div class="sheet-head"><h3>记录补测</h3><button class="sheet-close" data-close>${icon('x')}</button></div>
-    <p class="small muted" style="margin-bottom:12px">补测成绩按“取最好一次”自动合并；选中考项目才计入总分，选其他项目只登记。</p>
+    <p class="small muted" style="margin-bottom:12px">总分按各中考项目最近一次成绩计算。补录较早日期的成绩可在历史中查看，其他项目只登记。</p>
     <label class="field"><span>项目</span>
       <select id="mkItem">${keys.map(k => `<option value="${k}">${ITEMS[k].name}${exam.has(k) ? '（中考）' : '（登记）'}</option>`).join('')}</select>
     </label>
@@ -3046,7 +3193,7 @@ function openMakeup(sid, gid, back) {
     saved = true;
     closeSheet();
     render();
-    toast('补测已记录，按最好成绩计');
+    toast('补测已记录');
     openStudentProfile(sid, gid);
   });
 }
@@ -3408,17 +3555,10 @@ function openGenderFix(gid) {
 }
 
 /* ============================== 班级 ================================== */
-function rosterSearchHTML(placeholder) {
-  return `<div class="search-box roster-search">${icon('search')}
-    <input id="rosterSearch" aria-label="搜索学生" placeholder="${esc(placeholder)}" value="${esc(state.roster.query)}" autocomplete="off" enterkeyhint="search">
-    <button class="icon-mini" data-action="clear-roster-search" aria-label="清空搜索">×</button>
-  </div>`;
-}
-
-function rosterResultsHTML(query) {
+function directoryStudentResults(query) {
   const rows = sortGroups(db.groups).flatMap(g => {
     const numbers = classNumbers(g.id);
-    return sortStudents(studentsOf(g.id)).filter(s => matchRosterStudent(s, query, numbers[s.id])).map(s => {
+    return sortStudents(studentsOf(g.id)).filter(s => matchStudent(s, query)).map(s => {
       const card = studentCard(s, g.id);
       const progress = card.measured === 4 ? `${fmtScore(card.total)} 分` : `已测 ${card.measured}/4`;
       return `<button class="roster-result" data-action="open-profile" data-id="${esc(s.id)}" data-gid="${esc(g.id)}">
@@ -3430,57 +3570,58 @@ function rosterResultsHTML(query) {
   return rows.join('') || '<p class="entry-hint">没有找到匹配的学生。</p>';
 }
 
-function updateRosterSearch(input) {
-  state.roster.query = input.value;
-  const query = rosterQuery(input.value);
-  const results = $('#rosterResults');
-  if (results) {
-    results.hidden = !query;
-    $('#rosterGroups').hidden = !!query;
-    results.innerHTML = query ? rosterResultsHTML(query) : '';
-    return;
-  }
-  let shown = 0;
-  $$('#memberList [data-sid]').forEach(row => {
-    const student = studentById(row.dataset.sid);
-    const visible = student && matchRosterStudent(student, query, row.dataset.no)
-      && (!state.roster.warningsOnly || row.classList.contains('warn'));
-    row.hidden = !visible;
-    if (visible) shown += 1;
-  });
-  const empty = $('#rosterNoMatch');
-  if (empty) empty.hidden = shown > 0 || (!query && !state.roster.warningsOnly);
+function filterClassDirectory(value) {
+  const query = value.trim();
+  const results = $('#directoryResults');
+  results.hidden = !query;
+  $('#directoryGroups').hidden = Boolean(query);
+  $('#directoryClear').hidden = !value;
+  results.innerHTML = query ? directoryStudentResults(query) : '';
 }
 
-function renderRoster() {
-  if (state.roster.groupId) {
-    const g = groupById(state.roster.groupId);
-    if (g) return renderGroupDetail(g);
-    state.roster.groupId = null;
-  }
-  if (!db.groups.length) return onboarding('roster');
-
-  const groups = sortGroups(db.groups);
+function openClassDirectory() {
   const byGrade = new Map();
-  groups.forEach(g => {
-    const k = g.grade || '未分年级';
-    if (!byGrade.has(k)) byGrade.set(k, []);
-    byGrade.get(k).push(g);
-  });
-  return `
+  for (const g of sortGroups(db.groups)) {
+    const grade = g.grade || '未分年级';
+    if (!byGrade.has(grade)) byGrade.set(grade, []);
+    byGrade.get(grade).push(g);
+  }
+  openSheet(`
+    <div class="sheet-head"><h3>班级与名单管理</h3><button class="sheet-close" data-close>${icon('x')}</button></div>
     <div class="list-tools">
-      <button class="btn ghost sm" data-action="open-timetable">${icon('calendar')}课表</button>
+      <button class="btn ghost sm" data-action="open-timetable">${icon('calendar')}课表管理</button>
       <button class="btn primary sm" data-action="new-group">${icon('plus')}新建班级</button>
     </div>
-    ${rosterSearchHTML('搜索全校学生：姓名 / 拼音首字母 / 学号')}
-    <div id="rosterResults" class="card" aria-live="polite" ${rosterQuery(state.roster.query) ? '' : 'hidden'}>${rosterQuery(state.roster.query) ? rosterResultsHTML(state.roster.query) : ''}</div>
-    <div id="rosterGroups" ${rosterQuery(state.roster.query) ? 'hidden' : ''}>
-    <p class="swipe-hint">左滑班级可删除 · 点班级进入名单</p>
-    ${Array.from(byGrade.entries()).map(([grade, list]) => `
-      <div class="grade-block">
+    <div class="search-box student-search">${icon('search')}
+      <input id="directoryStudentSearch" aria-label="搜索全校学生" placeholder="搜全校学生：姓名 / 拼音缩写 / 学号" autocomplete="off" enterkeyhint="search">
+      <button class="icon-mini" id="directoryClear" data-action="clear-student-search" aria-label="清空搜索" hidden>×</button>
+    </div>
+    <div id="directoryResults" class="card" aria-live="polite" hidden></div>
+    <div id="directoryGroups">
+      ${Array.from(byGrade, ([grade, list]) => `<section class="grade-block">
         <div class="grade-title">${esc(grade)} · ${list.length} 个班</div>
-        ${list.map(g => groupCard(g)).join('')}
-      </div>`).join('')}</div>`;
+        ${list.map(groupCard).join('')}
+      </section>`).join('') || '<p class="entry-hint">还没有班级。</p>'}
+    </div>
+  `);
+  initSwipeCards();
+}
+
+function openGroupManagement(gid) {
+  const g = groupById(gid);
+  if (!g) return;
+  openSheet(`
+    <div class="sheet-head"><h3>管理班级 · ${esc(g.name)}</h3><button class="sheet-close" data-close>${icon('x')}</button></div>
+    <div class="data-actions group-management">
+      <button class="btn primary sm" data-action="add-student" data-gid="${gid}">添加学生</button>
+      <button class="btn soft sm" data-action="import-students" data-gid="${gid}">导入名单</button>
+      <button class="btn ghost sm" data-action="category-picker" data-gid="${gid}">批量设中考选项</button>
+      <button class="btn ghost sm" data-action="share-class" data-gid="${gid}">分享本班</button>
+      <button class="btn ghost sm" data-action="edit-group" data-id="${gid}">编辑本班</button>
+      <button class="btn ghost sm" data-action="new-group">新建班级</button>
+      <button class="btn danger sm" data-action="delete-group" data-id="${gid}">删除本班</button>
+    </div>
+  `);
 }
 
 function groupCard(g) {
@@ -3495,7 +3636,7 @@ function groupCard(g) {
     <button class="group-card" data-action="open-group" data-id="${g.id}">
       <div class="gc-main">
         <div class="gc-name">${esc(g.name)} ${g.type !== '班级' ? `<span class="badge test">${esc(g.type)}</span>` : ''}</div>
-        <div class="gc-sub">中考项目 ${configured}/${total} 已设置${avg == null ? '' : ` · 平均 ${avg.toFixed(1)}`}${warns ? ` · <span style="color:#b91c1c">预警 ${warns}</span>` : ''}${g.note ? ' · ' + esc(g.note) : ''}</div>
+        <div class="gc-sub">中考项目 ${configured}/${total} 已设置${avg == null ? '' : ` · 平均 ${avg.toFixed(1)}`}${warns ? ` · <span style="color:var(--red)">预警 ${warns}</span>` : ''}${g.note ? ' · ' + esc(g.note) : ''}</div>
       </div>
       <div class="gc-count"><b>${total}</b><span>人</span></div>
     </button>
@@ -3503,7 +3644,7 @@ function groupCard(g) {
 }
 
 function initSwipeCards() {
-  const items = $$('.swipe-item');
+  const items = $$('.swipe-item', $('#modal'));
   if (!items.length) return;
   const closeAll = except => {
     items.forEach(item => {
@@ -3564,77 +3705,10 @@ function initSwipeCards() {
   });
 }
 
-function renderGroupDetail(g) {
-  const members = sortStudents(studentsOf(g.id));
-  const nums = classNumbers(g.id);
-  const cards = members.map(s => studentCard(s, g.id));
-  const complete = cards.filter(c => c.configured && c.measured === 4);
-  const avg = complete.length ? complete.reduce((a, c) => a + c.total, 0) / complete.length : null;
-  const warns = cards.filter(isWarningCard);
-  const warnIds = new Set(warns.map(c => c.s.id));
-  return `
-    <button class="back-btn" data-action="group-back">${icon('back')} 全部班级</button>
-    <section class="card group-head">
-      <div class="gh-title">
-        <div style="flex:1;min-width:0">
-          <h2>${esc(g.name)}</h2>
-          <div class="gh-meta">${esc(g.grade || '未分年级')} · ${esc(g.type)} · ${members.length} 人${g.note ? ' · ' + esc(g.note) : ''}</div>
-        </div>
-        <button class="icon-mini" data-action="edit-group" data-id="${g.id}">${icon('edit')}</button>
-        <button class="icon-mini danger" data-action="delete-group" data-id="${g.id}">${icon('trash')}</button>
-      </div>
-      <div class="gh-choices">
-        <span class="badge">中考项目 ${members.filter(isConfigured).length}/${members.length} 已设置</span>
-      </div>
-      <div class="gh-stats">
-        <div><b>${avg == null ? '—' : avg.toFixed(1)}</b><span>中考平均分</span><small>${complete.length} 人四项完整</small></div>
-        <div><b class="${warns.length ? 'warn-num' : ''}">${warns.length}</b><span>预警学生</span><small>单项&lt;${db.settings.warnItem} 或 总分&lt;${db.settings.warnTotal}</small></div>
-        <button class="link-btn" data-action="warn-settings">调整</button>
-      </div>
-    </section>
-
-    ${members.some(s => !s.gender) ? `<div class="backup-alert">${icon('users')}<span>有 ${members.filter(s => !s.gender).length} 人没填性别，无法设置中考项目。</span><button class="link-btn" data-action="fix-gender" data-gid="${g.id}">补性别</button></div>` : ''}
-
-    <div class="member-add">
-      <button class="btn soft sm" data-action="add-student" data-gid="${g.id}">${icon('plus')}添加</button>
-    </div>
-    <div class="group-actions">
-      <button class="btn ghost sm" data-action="import-students" data-gid="${g.id}">${icon('upload')}导入名单</button>
-      <button class="btn ghost sm" data-action="category-picker" data-gid="${g.id}">${icon('clipboard')}中考选项</button>
-      <button class="btn ghost sm" data-action="share-class" data-gid="${g.id}">${icon('users')}分享班级</button>
-    </div>
-
-    <div class="roster-filters">${rosterSearchHTML('搜本班学生：姓名 / 缩写 / 序号 / 学号')}
-      <button class="btn ${state.roster.warningsOnly ? 'soft' : 'ghost'} sm" data-action="filter-warnings" aria-pressed="${state.roster.warningsOnly}">仅看预警</button>
-    </div>
-    <div class="card" style="padding:0 12px" id="memberList">
-      <p class="entry-hint" id="rosterNoMatch" hidden>没有符合条件的学生。</p>
-      ${members.length ? members.map(s => memberRow(s, g.id, nums[s.id], warnIds.has(s.id))).join('') : `<p class="entry-hint">还没有学生，点「添加」或「导入名单」</p>`}
-    </div>`;
-}
-
-function memberRow(s, gid, no, warn) {
-  const card = studentCard(s, gid);
-  const configured = isConfigured(s);
-  const examText = configured ? studentItemKeys(s).map(k => ITEMS[k].short).join(' / ') : '未设置';
-  return `<div class="member-row ${warn ? 'warn' : ''}" data-sid="${s.id}">
-    <div class="member-main" data-action="open-profile" data-id="${s.id}" data-gid="${gid}">
-      <b>${esc(s.name)}${warn ? '<span class="warn-tag">预警</span>' : ''}</b>
-      <small>${esc(no || '—')}号 · ${s.gender || '未填'}${configured ? card.measured === 4 ? ' · ' + fmtScore(card.total) + ' 分' : ` · 已测 ${card.measured}/4` : ''}</small>
-      ${warn ? `<small class="member-warning">${esc(warningReasons(card).join('；'))}</small>` : ''}
-      <div class="member-exam ${configured ? '' : 'not-set'}">中考：${examText}</div>
-    </div>
-    <div class="member-actions">
-      <button class="icon-mini" data-action="edit-student" data-id="${s.id}" data-gid="${gid}">${icon('edit')}</button>
-      <button class="icon-mini danger" data-action="delete-student" data-id="${s.id}" data-gid="${gid}">${icon('trash')}</button>
-    </div>
-  </div>`;
-}
-
 /* ============================== 记录 ================================== */
 function renderRecords() {
   const tab = state.rec.tab;
-  const alert = backupNeeded() ? `<div class="backup-alert compact">${icon('download')}<span>本机数据待备份</span><button class="link-btn" data-action="open-transfer">去备份</button></div>` : '';
+  const alert = backupNeeded() ? reminderHTML('backup', '本机数据待备份', 'open-transfer', '备份') : '';
   return `
     <div class="seg">
       <button class="${tab === 'att' ? 'active' : ''}" data-action="rec-tab" data-tab="att">点名记录</button>
@@ -3774,10 +3848,10 @@ function resultsCSV(gid) {
     const card = studentCard(s, gid);
     const row = [s.name, s.gender || '', pad2(i + 1), card.rows.map(r => r.item.name).join(' / ')];
     card.rows.forEach(r => {
-      row.push(r.item.name, r.best ? resultValue(r.best) : '', r.score == null ? '' : fmtScore(r.score));
+      row.push(r.item.name, r.latest ? resultValue(r.latest) : '', r.score == null ? '' : fmtScore(r.score));
     });
     row.push(card.configured ? fmtScore(card.total) : '');
-    row.push(card.others.map(r => `${r.item.name} ${resultValue(r.best)}（${fmtScore(r.score)}分）`).join('；'));
+    row.push(card.others.map(r => `${r.item.name} ${resultValue(r.latest)}（${fmtScore(r.score)}分）`).join('；'));
     row.push(attemptsOf(s.id, 'longjump').map(r => r.date + ' ' + resultValue(r) + ' → ' + fmtScore(resultScore(r, s.gender)) + ' 分').join('；'));
     rows.push(row);
   });
@@ -3788,7 +3862,7 @@ function exportResults(gid) {
   const r = resultsCSV(gid);
   if (!r) return;
   download(r.filename, r.content);
-  toast('已导出该班最新成绩单（取最好一次）');
+  toast('已导出该班最新成绩单');
 }
 
 /* ---------- 成绩表 Excel（按学校模板列） ---------- */
@@ -3877,17 +3951,17 @@ function buildScoreXlsx(gid) {
     const v = {};
     if (card.configured) {
       card.rows.forEach(r => {
-        if (!r.best || r.score == null) return;
+        if (!r.latest || r.score == null) return;
         switch (r.key) {
-          case 'run1000': case 'run800': v.eRaw = xlsxTime(r.best.value); v.eScore = r.score; break;
-          case 'longjump': v.gScore = r.score; v.jumpRaw = resultValue(r.best); break;
-          case 'rope': v.hRaw = r.best.value; v.iScore = r.score; break;
-          case 'pullup': case 'situp': v.jRaw = r.best.value; v.kScore = r.score; break;
+          case 'run1000': case 'run800': v.eRaw = xlsxTime(r.latest.value); v.eScore = r.score; break;
+          case 'longjump': v.gScore = r.score; v.jumpRaw = resultValue(r.latest); break;
+          case 'rope': v.hRaw = r.latest.value; v.iScore = r.score; break;
+          case 'pullup': case 'situp': v.jRaw = r.latest.value; v.kScore = r.score; break;
           case 'shot': v.lScore = r.score; break;
-          case 'volleyball': v.mRaw = r.best.value; v.nScore = r.score; break;
-          case 'basketball': v.oRaw = r.best.value; v.pScore = r.score; break;
-          case 'football': v.qRaw = r.best.value; v.rScore = r.score; break;
-          case 'swim': v.sRaw = xlsxTime(r.best.value); v.tScore = r.score; break;
+          case 'volleyball': v.mRaw = r.latest.value; v.nScore = r.score; break;
+          case 'basketball': v.oRaw = r.latest.value; v.pScore = r.score; break;
+          case 'football': v.qRaw = r.latest.value; v.rScore = r.score; break;
+          case 'swim': v.sRaw = xlsxTime(r.latest.value); v.tScore = r.score; break;
         }
       });
       if (card.measured > 0) v.total = card.total;
@@ -4002,7 +4076,7 @@ function shareStudent(sid, gid) {
   const lines = [`${g.name} ${s.name} · 体育中考`];
   if (card.configured) {
     lines.push('中考项目：' + card.rows.map(r => r.item.name).join('、'));
-    lines.push('成绩：' + card.rows.map(r => `${r.item.short} ${r.best ? resultValue(r.best) : '未测'}（${r.score == null ? '—' : fmtScore(r.score)}分）`).join('；'));
+    lines.push('成绩：' + card.rows.map(r => `${r.item.short} ${r.latest ? resultValue(r.latest) : '未测'}（${fmtScore(r.score)}分）`).join('；'));
     lines.push(`总分：${fmtScore(card.total)}/40`);
     if (card.weakest) lines.push(`短板：${card.weakestAll.map(r => r.item.name).join('、')}（${fmtScore(card.weakest.score)}分）`);
   } else {
@@ -4065,8 +4139,8 @@ function exportAll() {
     const gid = s.groupIds[0];
     const card = studentCard(s, gid);
     const cells = ENTRY_ORDER.map(k => {
-      const b = bestOf(s.id, k);
-      return b ? resultValue(b) : '';
+      const latest = latestOf(s.id, k);
+      return latest ? resultValue(latest) : '';
     });
     if (!numCache[gid]) numCache[gid] = classNumbers(gid);
     rows.push([s.name, s.gender || '', numCache[gid][s.id] || '', (groupById(gid) || {}).name || '', ...cells, card.rows.map(r => r.item.name).join(' / '), fmtScore(card.total)]);
@@ -4165,7 +4239,6 @@ async function restoreBackupObject(data) {
   persist();
   state.att = emptyAtt();
   state.test = emptyTest();
-  state.roster = { groupId: null, query: '', warningsOnly: false };
   render();
   toast('数据已恢复');
   return true;
@@ -4565,16 +4638,17 @@ function openGroupModal(gid) {
       const ng = { id: uid(), name, grade: $('#gGrade').value, type: $('#gType').value, note: $('#gNote').value.trim(), choices: null, createdAt: Date.now() };
       db.groups.push(ng);
       newId = ng.id;
-      state.roster.groupId = ng.id;
-      state.view = 'roster';
-      state.att.groupId = ng.id;
-      state.test.groupId = ng.id;
     }
     persist();
-    closeSheet();
-    render();
+    if (newId) {
+      showClassStudents(newId);
+      Object.assign(state.att, { groupId: newId, key: '', manual: true, slot: null, query: '' });
+      openImportModal(newId);
+    } else {
+      closeSheet();
+      render();
+    }
     toast(g ? '班级已更新' : '班级已创建');
-    if (newId) setTimeout(() => openImportModal(newId), 250);
   });
 }
 
@@ -4583,20 +4657,22 @@ function deleteGroup(gid) {
   if (!g) return;
   confirmSheet({
     title: `删除「${g.name}」？`,
-    text: '这个班的学生、点名记录和中考成绩都会一起删除，无法恢复。',
+    text: '将删除本班的点名、成绩和课表安排。只在本班的学生也会删除，其他班级的学生与记录会保留。',
     okText: '删除班级',
     danger: true,
   }).then(ok => {
     if (!ok) return;
+    if (state.att.groupId === gid) flushAtt();
     db.groups = db.groups.filter(x => x.id !== gid);
-    const sids = new Set(db.students.filter(s => s.groupIds.includes(gid)).map(s => s.id));
-    db.students = db.students.filter(s => !s.groupIds.includes(gid));
+    const removed = new Set(db.students.filter(s => s.groupIds.length === 1 && s.groupIds[0] === gid).map(s => s.id));
+    db.students = db.students.filter(s => !removed.has(s.id)).map(s => s.groupIds.includes(gid)
+      ? { ...s, groupIds: s.groupIds.filter(id => id !== gid) } : s);
     db.attendance = db.attendance.filter(a => a.groupId !== gid);
-    db.results = db.results.filter(r => r.groupId !== gid && !sids.has(r.studentId));
+    db.results = db.results.filter(r => r.groupId !== gid && !removed.has(r.studentId));
+    db.timetable = db.timetable.filter(t => t.groupId !== gid);
     persist();
-    state.roster.groupId = null;
     if (state.att.groupId === gid) state.att = emptyAtt();
-    if (state.test.groupId === gid) state.test = emptyTest();
+    if (state.test.groupId === gid) selectTestGroup(null);
     render();
     toast('班级已删除');
   });
@@ -4606,6 +4682,7 @@ function deleteGroup(gid) {
 function openStudentModal(sid, gid) {
   const s = sid ? studentById(sid) : null;
   const g = groupById(gid);
+  if (!g || (sid && !s)) return;
   openSheet(`
     <div class="sheet-head"><h3>${s ? '编辑学生' : '添加学生'}</h3><button class="sheet-close" data-close>${icon('x')}</button></div>
     <label class="field"><span>姓名</span><input id="sName" value="${s ? esc(s.name) : ''}" maxlength="20" placeholder="学生姓名"></label>
@@ -4619,7 +4696,7 @@ function openStudentModal(sid, gid) {
       </label>
       <label class="field"><span>原学号（选填）</span><input id="sSno" value="${s ? esc(s.sno || '') : ''}" maxlength="24" placeholder="仅用于对导入表"></label>
     </div>
-    <p class="sheet-note">${g ? `会加入「${esc(g.name)}」。` : ''}班级学号按姓氏排序自动生成 01、02…；这里填的原学号只用于导入时对重名，不显示。性别影响耐力项目和力量项目（男 1000 米 / 引体；女 800 米 / 仰卧）。</p>
+    <p class="sheet-note">${s ? '' : `会加入「${esc(g.name)}」。`}班级序号按姓氏排序生成，原学号可用于搜索和导入匹配。性别影响耐力和力量项目。</p>
     <div class="sheet-foot">
       <button class="btn ghost" data-close>取消</button>
       <button class="btn primary" id="sSave">保存</button>
@@ -4789,6 +4866,7 @@ function openImportModal(gid) {
   $('#impGo').addEventListener('click', () => {
     if (!pending.length) { toast('没有识别到学生', 'err'); return; }
     const target = $('#impGroup').value;
+    if (!groupById(target)) { toast('请选择有效班级', 'err'); return; }
     let added = 0, skipped = 0;
     pending.forEach(r => {
       const exists = db.students.some(s => s.groupIds.includes(target) && ((r.sno && s.sno === r.sno) || (!r.sno && s.name === r.name)));
@@ -4797,12 +4875,9 @@ function openImportModal(gid) {
       added += 1;
     });
     persist();
-    closeSheet();
-    state.roster.groupId = target;
-    state.view = 'roster';
-    render();
+    showClassStudents(target);
     toast(`导入 ${added} 人${skipped ? `，跳过重复 ${skipped} 人` : ''}`);
-    if (added) setTimeout(() => openCategoryPicker(target), 350);
+    if (added) openCategoryPicker(target);
   });
 }
 
@@ -4876,16 +4951,9 @@ function openSettings() {
   const lastText = last ? new Date(last).toLocaleDateString('zh-CN') : '从未备份';
   openSheet(`
     <div class="sheet-head"><h3>设置与数据</h3><button class="sheet-close" data-close>${icon('x')}</button></div>
-    <div class="sheet-note" style="margin-bottom:12px">
-      <b>评分标准：</b>温州体育中考（2024 年修订）<br>
-      4 项，每项 10 分，总分 40 分；耐力必考，其余四类选三类。立定跳远按距离（厘米）换算；实心球直接打整数 0–10 分。<br>
-      <b>成绩合并：</b>同一项目多次测试取最好一次；只有中考 4 项计入总分，其他项目成绩只登记、不计分。
-    </div>
-    <div class="sheet-note" style="margin-bottom:12px">
-      <b>数据保存：</b>只在本机浏览器（localStorage）。<br>
-      <b>上次备份：</b>${lastText}${backupNeeded() ? '（建议现在备份）' : ''}
-    </div>
+    <p class="settings-status">本机存储 <span>上次备份 · ${lastText}</span></p>
     <div class="data-actions">
+      <button class="btn soft sm" data-action="open-class-directory">${icon('users')}班级与名单管理</button>
       <button class="btn primary sm" data-action="open-transfer">${icon('upload')}数据转移 / 换手机</button>
       <button class="btn ghost sm" data-action="warn-settings">${icon('clipboard')}预警阈值</button>
       <button class="btn ghost sm" data-action="open-standards">${icon('clipboard')}评分标准</button>
@@ -4893,7 +4961,6 @@ function openSettings() {
       <button class="btn ghost sm" data-action="import-backup">${icon('upload')}导入备份</button>
       <button class="btn ghost sm" data-action="export-all">${icon('download')}导出总表</button>
     </div>
-    <p class="data-note" style="margin-top:12px">在华为手机上：浏览器打开后，可从菜单选「添加到桌面」，下次一点就开。清理浏览器数据会清掉全部成绩，记得每周导出一次备份。</p>
     <div class="sheet-foot">
       <button class="btn danger" data-action="clear-data">清空数据</button>
       <button class="btn primary" data-close>完成</button>
@@ -4913,7 +4980,6 @@ function clearData() {
     try { localStorage.removeItem(STORE_KEY); } catch (e) {}
     state.att = emptyAtt();
     state.test = emptyTest();
-    state.roster = { groupId: null, query: '' };
     render();
     toast('数据已清空');
   });
@@ -4922,11 +4988,19 @@ function clearData() {
 /* ============================== 动作 ================================== */
 function handleAction(action, ds, el) {
   switch (action) {
-    case 'nav':
-      if (ds.view === 'roster') state.roster.groupId = null;
-      go(ds.view);
+    case 'toggle-theme':
+      db.settings.theme = db.settings.theme === 'light' ? 'dark' : 'light';
+      applyTheme();
+      persist();
       break;
+    case 'dismiss-reminder':
+      dismissedReminders.add(ds.id);
+      el.closest('[data-reminder]')?.remove();
+      break;
+    case 'nav': go(ds.view); break;
     case 'open-settings': openSettings(); break;
+    case 'open-class-directory': openClassDirectory(); break;
+    case 'manage-group': openGroupManagement(ds.gid); break;
     case 'warn-settings': openWarnSettings(); break;
 
     case 'pick-status': openStatusPicker(ds.id); break;
@@ -4941,7 +5015,6 @@ function handleAction(action, ds, el) {
     case 'open-transfer': openTransfer(); break;
     case 'next-entry': focusNextEntry(); break;
     case 'copy-absence': copyAbsence(); break;
-    case 'go-roster': state.roster.groupId = state.att.groupId; state.view = 'roster'; render(); window.scrollTo({ top: 0 }); break;
 
     case 'test-tab': state.test.tab = ds.tab; render(); break;
     case 'pick-item': state.test.item = ds.key; state.test.filter = 'all'; render(); break;
@@ -4955,19 +5028,25 @@ function handleAction(action, ds, el) {
     case 'sort-students': state.test.sort = ds.sort; render(); break;
     case 'open-profile': openStudentProfile(ds.id, ds.gid); break;
 
-    case 'open-group': state.roster.groupId = ds.id; state.roster.query = ''; state.roster.warningsOnly = false; render(); window.scrollTo({ top: 0 }); break;
-    case 'group-back': state.roster.groupId = null; state.roster.query = ''; state.roster.warningsOnly = false; render(); break;
-    case 'clear-roster-search': {
-      const input = $('#rosterSearch');
-      if (input) { input.value = ''; updateRosterSearch(input); input.focus(); }
+    case 'open-group': if (groupById(ds.id)) showClassStudents(ds.id); break;
+    case 'clear-student-search': {
+      const input = el.closest('.student-search')?.querySelector('input');
+      if (input) {
+        input.value = '';
+        if (input.id === 'testStudentSearch') filterStudentCards('');
+        else filterClassDirectory('');
+        input.focus();
+      }
       break;
     }
-    case 'filter-warnings': {
-      state.roster.warningsOnly = !state.roster.warningsOnly;
-      el.classList.toggle('soft', state.roster.warningsOnly);
-      el.classList.toggle('ghost', !state.roster.warningsOnly);
-      el.setAttribute('aria-pressed', state.roster.warningsOnly);
-      updateRosterSearch($('#rosterSearch'));
+    case 'filter-students': {
+      state.test.warningsOnly = ds.filter === 'warnings';
+      $$('[data-action="filter-students"]').forEach(button => {
+        const active = button === el;
+        button.classList.toggle('active', active);
+        button.setAttribute('aria-pressed', String(active));
+      });
+      filterStudentCards($('#testStudentSearch').value);
       break;
     }
     case 'new-group': openGroupModal(); break;
@@ -5064,10 +5143,7 @@ function bindEvents() {
       state.att.query = '';
       render();
     } else if (sel === 'test-group') {
-      state.test.groupId = v;
-      state.test.item = 'run1000';
-      state.test.focus = null;
-      state.test.query = '';
+      selectTestGroup(v);
       render();
     } else if (sel === 'test-date') {
       if (!v) return;
@@ -5079,19 +5155,25 @@ function bindEvents() {
     }
   });
 
-  let composingRoster = false;
+  const composingSearch = new WeakSet();
+  const searchHandler = input => ({
+    testStudentSearch: filterStudentCards,
+    directoryStudentSearch: filterClassDirectory,
+  })[input.id];
   document.addEventListener('compositionstart', e => {
-    if (e.target.id === 'rosterSearch') composingRoster = true;
+    if (searchHandler(e.target)) composingSearch.add(e.target);
   });
   document.addEventListener('compositionend', e => {
-    if (e.target.id !== 'rosterSearch') return;
-    composingRoster = false;
-    if (e.target.isConnected) updateRosterSearch(e.target);
+    const update = searchHandler(e.target);
+    if (!update) return;
+    composingSearch.delete(e.target);
+    if (e.target.isConnected) update(e.target.value);
   });
   document.addEventListener('input', e => {
     const t = e.target;
-    if (t.id === 'rosterSearch') {
-      if (!e.isComposing && !composingRoster) updateRosterSearch(t);
+    const update = searchHandler(t);
+    if (update) {
+      if (!e.isComposing && !composingSearch.has(t)) update(t.value);
     } else if (t.id === 'entrySearch') {
       state.test.query = t.value;
       filterEntryRows(t.value);
