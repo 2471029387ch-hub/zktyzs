@@ -470,7 +470,14 @@ input, textarea { scroll-margin-top: 70px; scroll-margin-bottom: 150px; }
 .trend-scroll text { fill: var(--ink-2); font: 11px var(--metric-font); }
 .trend-scroll .trend-score { fill: var(--ink); font-weight: 700; }
 .trend-note { text-align: center; padding: 0 4px 6px; }
-.focus-row { display: flex; align-items: center; gap: 8px; padding: 6px 0; border-top: 1px solid var(--line); font-size: 13px; }
+.focus-row {
+  display: flex; align-items: center; gap: 8px; width: 100%; min-height: 44px;
+  padding: 6px 4px; border: 0; border-top: 1px solid var(--line); background: transparent;
+  text-align: left; font-size: 13px; cursor: pointer;
+}
+.focus-row:active { background: var(--brand-soft); border-radius: 8px; }
+.focus-row .fr-arrow { color: var(--muted); font-size: 18px; line-height: 1; }
+.focus-row .fr-val, .focus-row .fr-score, .focus-row .fr-arrow { flex: none; white-space: nowrap; }
 .focus-row .fr-name { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .focus-row .fr-val { color: var(--muted); font-size: 12px; font-variant-numeric: tabular-nums; }
 .focus-row .fr-score { width: 40px; text-align: right; font-weight: 700; color: var(--red); }
@@ -2924,7 +2931,7 @@ function focusResults(cards, key, numbers) {
   const measured = cards.flatMap(c => {
     const row = c.rows.find(r => r.key === key) || c.others.find(r => r.key === key);
     return row?.latest && Number.isFinite(row.latest.value) && Number.isFinite(row.score)
-      ? [{ ...row, name: c.s.name, number: Number(numbers[c.s.id]) }] : [];
+      ? [{ ...row, studentId: c.s.id, name: c.s.name, number: Number(numbers[c.s.id]) }] : [];
   });
   const lowerIsBetter = ITEMS[key].better === 'low';
   const rows = measured.filter(r => r.score < FOCUS_SCORE_LIMIT).sort((a, b) => {
@@ -3022,11 +3029,13 @@ function renderStudentList(g) {
         <span>切换项目 <span aria-hidden="true">▾</span></span>
       </button>
       ${classItemHTML(classItemStats(g.id, focusKey))}
-      ${focus.rows.length ? focus.rows.map(f => `<div class="focus-row">
+      ${focus.rows.length ? focus.rows.map(f => `<button type="button" class="focus-row" data-action="open-profile"
+        data-id="${esc(f.studentId)}" data-gid="${esc(g.id)}" aria-haspopup="dialog">
         <span class="fr-name">${esc(f.name)}</span>
         <span class="fr-val">${resultValue(f.latest)}</span>
         <span class="fr-score">${fmtScore(f.score)}</span>
-      </div>`).join('') : `<div class="entry-hint">${focus.measured ? '本项目已测学生均 ≥ 9 分，暂无重点关注' : '还没有这个项目的成绩。'}</div>`}
+        <span class="fr-arrow" aria-hidden="true">›</span>
+      </button>`).join('') : `<div class="entry-hint">${focus.measured ? '本项目已测学生均 ≥ 9 分，暂无重点关注' : '还没有这个项目的成绩。'}</div>`}
     </section>
     </div>
     <div id="testStudentList">
