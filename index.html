@@ -405,7 +405,7 @@ body.no-bar #app { padding-bottom: calc(var(--tab-h) + env(safe-area-inset-botto
 .entry-row.hidden { display: none; }
 .att-tile.hidden { display: none; }
 .student-grid.single { grid-template-columns: 1fr; }
-.entry-search { margin-bottom: 8px; }
+.entry-search { margin-bottom: 5px; }
 .entry-search input { font-size: 13px; }
 input, textarea { scroll-margin-top: 70px; scroll-margin-bottom: 150px; }
 .entry-row:last-child { border-bottom: 0; }
@@ -413,7 +413,6 @@ input, textarea { scroll-margin-top: 70px; scroll-margin-bottom: 150px; }
 .er-name:active { opacity: .65; }
 .er-name b { display: block; font-size: 15px; font-weight: 600; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .er-name small { flex: none; min-width: 2.2ch; font-size: 12px; color: var(--muted); font-variant-numeric: tabular-nums; }
-.er-name .tag-exam { flex: none; margin: 0; }
 .er-input {
   width: 100%; height: 44px;
   border: 1px solid var(--line-strong); border-radius: 10px;
@@ -649,9 +648,6 @@ body.locked { overflow: hidden; }
 .one-actions .big-status:last-child { grid-column: span 2; }
 
 
-.tag-exam, .tag-extra { display: inline-block; font-size: 9px; font-weight: 700; padding: 1px 4px; border-radius: 4px; margin-left: 4px; vertical-align: 1px; }
-.tag-exam { background: var(--brand-soft); color: var(--brand); }
-.tag-extra { background: var(--bg-soft); color: var(--muted); }
 .exam-label { display: flex; justify-content: space-between; align-items: center; margin: 2px 0 0; font-size: 11.5px; color: var(--muted); }
 .other-box { margin-top: 12px; padding: 10px 12px; border: 1px dashed var(--line-strong); border-radius: 12px; background: var(--card); }
 .other-box h4 { font-size: 13px; margin-bottom: 4px; }
@@ -947,10 +943,10 @@ input[type="checkbox"], input[type="radio"] { accent-color: var(--brand); }
   padding: 0 12px; margin-bottom: 6px; border: 1px solid var(--glass-edge);
   border-radius: 999px; text-align: left; cursor: pointer;
 }
+.entry-item-switch[data-action="open-entry-items"] { margin-bottom: 5px; }
 .entry-item-switch strong { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .entry-item-switch small, .entry-item-choice small { flex: none; color: var(--muted); font: 11px var(--metric-font); }
 .entry-item-switch > span { margin-left: auto; flex: none; color: var(--brand); font-size: 12px; font-weight: 600; }
-.entry-filters { flex-wrap: wrap; padding-block: 0 6px; }
 .entry-item-category + .entry-item-category { margin-top: 7px; }
 .entry-item-category h4 { color: var(--ink-2); font-size: 11px; margin: 0 0 3px 2px; }
 .entry-item-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 5px; }
@@ -1593,7 +1589,10 @@ function classExamKeys(gid) {
   return ENTRY_ORDER.filter(k => set.has(k));
 }
 function entryCandidates(gid, key) {
-  return studentsOf(gid).filter(s => isItemForGender(key, s.gender));
+  const gender = ITEMS[key].gender;
+  const eligible = studentsOf(gid).filter(s => !gender || s.gender === gender);
+  const selected = eligible.filter(s => isExamItem(s, key, gid));
+  return selected.length ? selected : eligible;
 }
 function isExamItem(s, key, gid) {
   return studentItemKeys(s, gid).includes(key);
@@ -1875,7 +1874,7 @@ function normalizeStudentSort(value) {
   return 'weak';
 }
 function emptyTest() {
-  return { groupId: null, date: localISO(), item: null, tab: 'entry', filter: 'all', sort: normalizeStudentSort(db.settings.studentSort), focus: null, query: '', studentQuery: '' };
+  return { groupId: null, date: localISO(), item: null, tab: 'entry', sort: normalizeStudentSort(db.settings.studentSort), focus: null, query: '', studentQuery: '' };
 }
 const state = {
   view: 'attendance',
@@ -2670,11 +2669,9 @@ function renderTests() {
 
 function entryProgress(g) {
   const key = state.test.item;
-  const all = entryCandidates(g.id, key);
-  const exam = all.filter(s => isExamItem(s, key, g.id));
-  const doneExam = exam.filter(s => entryResult(s.id, key)).length;
-  const extra = all.filter(s => !isExamItem(s, key, g.id) && entryResult(s.id, key)).length;
-  return `${ITEMS[key].short} · 计分 ${doneExam}/${exam.length}${extra ? ` · 登记 ${extra}` : ''}`;
+  const students = entryCandidates(g.id, key);
+  const label = students.length && isExamItem(students[0], key, g.id) ? '计分' : '登记';
+  return `${ITEMS[key].short} · ${label} ${entryItemProgress(students, key)}`;
 }
 
 function entryItemProgress(students, key) {
@@ -2714,40 +2711,24 @@ function openTestItemPicker(forFocus = false) {
 
 function renderEntry(g) {
   const key = state.test.item;
-  const all = entryCandidates(g.id, key);
-  const exam = all.filter(s => isExamItem(s, key, g.id));
-  let students = all;
-  if (state.test.filter === 'exam') students = exam;
-  if (state.test.filter === 'todo') students = all.filter(s => !entryResult(s.id, key));
-  students = students.slice().sort((a, b) => {
-    const ea = isExamItem(a, key, g.id) ? 0 : 1;
-    const eb = isExamItem(b, key, g.id) ? 0 : 1;
-    return ea - eb || String(a.name).localeCompare(String(b.name), 'zh-Hans-CN');
-  });
-
+  const students = sortStudents(entryCandidates(g.id, key));
   const nums = classNumbers(g.id);
   const q = String(state.test.query || '').trim();
   let shownCount = 0;
-  const mixed = exam.length > 0 && exam.length < all.length && state.test.filter !== 'exam';
   const rows = students.map(s => {
     const hidden = !entryMatches(s, q, nums[s.id]);
     if (!hidden) shownCount += 1;
-    return entryRow(s, key, mixed && isExamItem(s, key, g.id), nums[s.id], hidden);
+    return entryRow(s, key, nums[s.id], hidden);
   }).join('');
   return `
     <button class="entry-item-switch" data-action="open-entry-items" aria-haspopup="dialog">
       <strong>${ITEMS[key].name}</strong>
-      <small id="entryItemCount">已录 ${entryItemProgress(all, key)}</small>
+      <small id="entryItemCount">已录 ${entryItemProgress(students, key)}</small>
       <span>切换项目 <span aria-hidden="true">▾</span></span>
     </button>
-    <div class="chipbar entry-filters">
-      <button class="chip ${state.test.filter === 'all' ? 'active' : ''}" data-action="filter-entry" data-filter="all">全部 ${all.length}</button>
-      <button class="chip ${state.test.filter === 'exam' ? 'active' : ''}" data-action="filter-entry" data-filter="exam">只看中考 ${exam.length}</button>
-      <button class="chip ${state.test.filter === 'todo' ? 'active' : ''}" data-action="filter-entry" data-filter="todo">只看未录</button>
-    </div>
     <div class="entry-search search-box">
       ${icon('search')}
-      <input id="entrySearch" value="${esc(q)}" placeholder="输入序号找学生，如 1" enterkeyhint="search" autocomplete="off">
+      <input id="entrySearch" value="${esc(q)}" placeholder="搜学生：学号 / 姓名 / 拼音缩写" enterkeyhint="search" autocomplete="off">
     </div>
     <div class="entry-list" id="entryList">
       ${rows || `<div class="entry-hint">这个项目没有需要录入的学生。</div>`}
@@ -2797,13 +2778,13 @@ function filterAttTiles(q) {
 function entryResult(sid, key) {
   return db.results.find(r => r.groupId === state.test.groupId && r.studentId === sid && r.itemKey === key && r.date === state.test.date);
 }
-function entryRow(s, key, showExam, no, hidden) {
+function entryRow(s, key, no, hidden) {
   const item = ITEMS[key];
   const current = entryResult(s.id, key);
   const value = current && current.valueType !== 'score' ? inputValue(key, current.value) : '';
   return `<div class="entry-row ${current ? 'filled' : ''} ${hidden ? 'hidden' : ''}" data-row="${s.id}" data-no="${esc(no || '')}" data-name="${esc(s.name)}">
     <button type="button" class="er-name" data-action="open-profile" data-id="${s.id}" data-gid="${state.test.groupId}">
-      <small>${esc(no || '')}</small><b>${esc(s.name)}</b>${showExam ? '<span class="tag-exam">计分</span>' : ''}
+      <small>${esc(no || '')}</small><b>${esc(s.name)}</b>
     </button>
     <input class="er-input" data-entry="${s.id}" data-item="${key}" inputmode="decimal" enterkeyhint="next"
       aria-label="${esc(s.name)} ${key === 'longjump' ? '距离（厘米）' : item.name}" value="${value}"
@@ -5195,12 +5176,11 @@ function handleAction(action, ds, el) {
     case 'pick-item':
       if (!ITEM_KEYS.includes(ds.key)) break;
       state.test.item = ds.key;
-      state.test.filter = 'all';
+      state.test.query = '';
       closeSheet();
       render();
       $('.entry-item-switch')?.focus({ preventScroll: true });
       break;
-    case 'filter-entry': state.test.filter = ds.filter; render(); break;
     case 'save-results':
       if ($$('.er-input.bad').length) { toast('有成绩格式不对，请先修正红框', 'err'); break; }
       persist();
