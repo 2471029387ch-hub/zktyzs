@@ -377,7 +377,7 @@ body.no-bar #app { padding-bottom: calc(var(--tab-h) + env(safe-area-inset-botto
 .tabbar {
   position: fixed; left: 50%; bottom: 0; transform: translateX(-50%);
   width: 100%; max-width: 480px;
-  display: grid; grid-template-columns: repeat(3, minmax(0, 1fr));
+  display: grid; grid-template-columns: repeat(2, minmax(0, 1fr));
   background: var(--chrome);
   backdrop-filter: blur(14px);
   border-top: 1px solid var(--line);
@@ -395,7 +395,7 @@ body.no-bar #app { padding-bottom: calc(var(--tab-h) + env(safe-area-inset-botto
 .tab.active svg { stroke-width: 2.1; }
 
 /* ---------------- 体测 ---------------- */
-.test-summary { display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px; padding: 10px 12px; margin-bottom: 10px; }
+.test-summary { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 6px; padding: 8px; margin-bottom: 10px; }
 .ts-item { text-align: center; }
 .ts-item b { display: block; font-size: 19px; font-variant-numeric: tabular-nums; }
 .ts-item span { font-size: 10.5px; color: var(--muted); }
@@ -617,8 +617,7 @@ input, textarea { scroll-margin-top: 70px; scroll-margin-bottom: 150px; }
 .rec-sub .leave { color: var(--blue); }
 .rec-actions { display: flex; gap: 4px; flex: none; }
 
-.data-card { padding: 14px; margin-top: 12px; }
-.data-card h3 { font-size: 14px; margin-bottom: 8px; }
+.records-back { margin-bottom: 8px; }
 .data-actions { display: flex; flex-wrap: wrap; gap: 8px; }
 .data-note { margin-top: 10px; font-size: 11.5px; color: var(--muted); line-height: 1.6; }
 .backup-alert { display: flex; align-items: center; gap: 8px; padding: 10px 12px; border-radius: 12px; background: var(--card); border: 1px solid var(--line); color: var(--amber); font-size: 12px; margin-bottom: 10px; }
@@ -796,6 +795,14 @@ button:focus-visible, summary:focus-visible { outline: 2px solid var(--brand); o
 .att-history summary { min-height: 44px; padding-block: 11px; cursor: pointer; }
 .recent-att b { max-width: 65%; overflow-wrap: anywhere; text-align: right; }
 .warn-tag { color: var(--red); background: var(--red-soft); font-size: 11px; }
+.student-list-controls { display: flex; align-items: center; gap: 6px; margin-bottom: 10px; }
+.student-list-controls .chipbar { padding: 0; flex: none; gap: 4px; }
+.student-list-controls .chip { padding-inline: 9px; }
+.student-list-controls .student-search { margin: 0; padding-inline: 7px; gap: 3px; }
+@media (max-width: 370px) {
+  .student-list-controls .chip { padding-inline: 6px; font-size: 12px; }
+  .student-list-controls .student-search > svg { display: none; }
+}
 .student-search { min-width: 0; width: 100%; height: 46px; margin-bottom: 10px; }
 .student-search:focus-within { border-color: var(--brand); }
 .student-search .icon-mini { border: 0; background: transparent; font-size: 20px; }
@@ -872,6 +879,19 @@ input[type="checkbox"], input[type="radio"] { accent-color: var(--brand); }
 .reminder-close svg { width: 12px; height: 12px; }
 .schedule-bar, .schedule-bar.empty { padding-block: 0; border-style: solid; }
 .schedule-bar .sb-main b { font-size: 12px; }
+.settings-menu { display: grid; gap: 8px; }
+.settings-menu button {
+  display: grid; grid-template-columns: 20px 1fr auto; align-items: center; gap: 10px;
+  padding: 12px; background: var(--bg-soft); color: var(--ink); text-align: left;
+  border: 1px solid var(--inset-line); border-radius: 12px; font-size: 15px; font-weight: 600;
+}
+.settings-menu button:active { border-color: var(--brand); background: var(--brand-soft); }
+.settings-menu svg { width: 20px; height: 20px; color: var(--brand); }
+.settings-menu small { display: block; margin-top: 3px; font-size: 12px; font-weight: 400; color: var(--ink-2); }
+.settings-menu [aria-hidden] { font-size: 18px; color: var(--ink-2); }
+.transfer-block .data-actions { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); }
+.transfer-block:last-of-type .data-actions { grid-template-columns: 1fr; }
+.transfer-block .btn { padding-inline: 4px; }
 .settings-status { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 4px 12px; font-size: 12px; color: var(--ink-2); margin-bottom: 12px; }
 
 .rate-row { margin-bottom: 10px; }
@@ -1280,7 +1300,6 @@ const ICONS = {
 const TABS = [
   { view: 'attendance', label: '点名', icon: 'check' },
   { view: 'tests', label: '中考', icon: 'clipboard' },
-  { view: 'records', label: '记录', icon: 'list' },
 ];
 
 /* ============================== 工具 ================================== */
@@ -1853,16 +1872,16 @@ function emptyAtt() {
 }
 function normalizeStudentSort(value) {
   if (['name', 'number', 'no'].includes(value)) return 'no';
-  return value === 'high' ? 'high' : 'total';
+  return 'weak';
 }
 function emptyTest() {
-  return { groupId: null, date: localISO(), item: null, tab: 'entry', filter: 'all', sort: normalizeStudentSort(db.settings.studentSort), focus: null, query: '', studentQuery: '', warningsOnly: false };
+  return { groupId: null, date: localISO(), item: null, tab: 'entry', filter: 'all', sort: normalizeStudentSort(db.settings.studentSort), focus: null, query: '', studentQuery: '' };
 }
 const state = {
   view: 'attendance',
   att: emptyAtt(),
   test: emptyTest(),
-  rec: { tab: 'att' },
+  rec: { tab: 'att', returnView: 'attendance' },
 };
 
 /* ============================== 渲染框架 ============================== */
@@ -1932,12 +1951,13 @@ function updateHeader() {
     title.textContent = '中考成绩';
     sub.textContent = g ? `${g.name} · ${state.test.date.slice(5).replace('-', '/')}` : '';
   } else {
-    title.textContent = '记录与导出';
+    title.textContent = '历史记录与导出';
     sub.textContent = '';
   }
 }
 
 function go(view) {
+  if (view === 'records' && state.view !== 'records') state.rec.returnView = state.view;
   if (state.view === 'attendance') flushAtt();
   state.view = view;
   render();
@@ -1945,7 +1965,7 @@ function go(view) {
 }
 
 function selectTestGroup(gid) {
-  Object.assign(state.test, { groupId: gid, item: null, focus: null, query: '', studentQuery: '', warningsOnly: false });
+  Object.assign(state.test, { groupId: gid, item: null, focus: null, query: '', studentQuery: '' });
 }
 
 function showClassStudents(gid) {
@@ -2383,7 +2403,7 @@ function renderAttendance() {
   }).join('');
   return `
     ${scheduleBarHTML()}
-    ${backupNeeded() ? reminderHTML('backup', '本机数据待备份', 'open-transfer', '备份') : ''}
+    ${backupNeeded() ? reminderHTML('backup', '本机数据待备份', 'open-transfer', '去备份') : ''}
     <div class="filterbar">
       <select class="sel" data-sel="att-group">${groupOptions(g.id)}</select>
       <input class="date-input" type="date" data-sel="att-date" value="${state.att.date}">
@@ -2982,8 +3002,6 @@ function classItemHTML(stats) {
 function renderStudentList(g) {
   const cards = classCards(g.id);
   const numbers = classNumbers(g.id);
-  const warnings = cards.filter(isWarningCard);
-  const warnedIds = new Set(warnings.map(c => c.s.id));
   const configured = cards.filter(c => c.configured);
   const complete = configured.filter(c => c.measured === 4);
   const avg = complete.length ? complete.reduce((a, c) => a + c.total, 0) / complete.length : 0;
@@ -2993,7 +3011,7 @@ function renderStudentList(g) {
   const order = cards.slice().sort((a, b) => {
     if (state.test.sort === 'no') return byNumber(a, b);
     const measuredOrder = Number(b.configured && b.measured > 0) - Number(a.configured && a.measured > 0);
-    return measuredOrder || (state.test.sort === 'high' ? b.total - a.total : a.total - b.total) || byNumber(a, b);
+    return measuredOrder || a.total - b.total || byNumber(a, b);
   });
   const focusKey = focusItemKey(g.id);
   const focus = focusResults(cards, focusKey, numbers);
@@ -3002,15 +3020,11 @@ function renderStudentList(g) {
   return `
     <div class="student-list-controls">
       <div class="chipbar">
-        ${[['total', '总分低→高'], ['high', '总分高→低'], ['no', '按序号']].map(([sort, label]) =>
+        ${[['weak', '薄弱优先'], ['no', '按学号']].map(([sort, label]) =>
           `<button class="chip ${state.test.sort === sort ? 'active' : ''}" data-action="sort-students" data-sort="${sort}" aria-pressed="${state.test.sort === sort}">${label}</button>`).join('')}
       </div>
-      <div class="chipbar">
-        <button class="chip ${state.test.warningsOnly ? '' : 'active'}" data-action="filter-students" data-filter="all" aria-pressed="${!state.test.warningsOnly}">全部 ${cards.length}</button>
-        <button class="chip ${state.test.warningsOnly ? 'active' : ''}" data-action="filter-students" data-filter="warnings" aria-pressed="${state.test.warningsOnly}">只看预警 ${warnings.length}</button>
-      </div>
       <div class="search-box student-search">${icon('search')}
-        <input id="testStudentSearch" value="${esc(state.test.studentQuery)}" aria-label="搜索本班学生" placeholder="搜学生：姓名 / 拼音缩写 / 序号 / 学号" autocomplete="off" enterkeyhint="search">
+        <input id="testStudentSearch" value="${esc(state.test.studentQuery)}" aria-label="搜索本班学生" placeholder="姓名 / 拼音 / 学号" autocomplete="off" enterkeyhint="search">
         <button class="icon-mini" data-action="clear-student-search" aria-label="清空搜索" hidden>×</button>
       </div>
     </div>
@@ -3020,7 +3034,6 @@ function renderStudentList(g) {
     <div class="card test-summary">
       <div class="ts-item"><b>${complete.length}<small>/${cards.length}</small></b><span>四项完成</span></div>
       <div class="ts-item"><b>${complete.length ? avg.toFixed(1) : '—'}</b><span>平均总分</span></div>
-      <div class="ts-item"><b>${unset}</b><span>未设置</span></div>
     </div>
     <section class="card focus-card">
       <button class="entry-item-switch focus-item-switch" data-action="open-focus-items" aria-haspopup="dialog">
@@ -3036,7 +3049,7 @@ function renderStudentList(g) {
     </section>
     </div>
     <div id="testStudentList">
-      ${order.map(c => studentCardHTML(c, g.id, numbers[c.s.id], warnedIds.has(c.s.id))).join('')}
+      ${order.map(c => studentCardHTML(c, g.id, numbers[c.s.id], isWarningCard(c))).join('')}
       <p class="entry-hint" id="testStudentEmpty" role="status" hidden></p>
     </div>`;
 }
@@ -3054,16 +3067,16 @@ function filterStudentCards(value) {
   let shown = 0;
   for (const card of cards) {
     const s = students.get(card.dataset.id);
-    card.hidden = !s || (state.test.warningsOnly && card.dataset.warning !== 'true') || !matchStudent(s, query, card.dataset.no);
+    card.hidden = !s || !matchStudent(s, query, card.dataset.no);
     if (!card.hidden) shown++;
   }
   const empty = $('#testStudentEmpty');
   empty.hidden = shown > 0;
-  empty.textContent = query ? `没有找到「${query}」的学生` : cards.length ? '本班暂无预警学生。' : '这个班还没有学生。';
+  empty.textContent = query ? `没有找到「${query}」的学生` : '这个班还没有学生。';
 }
 
 function studentCardHTML(c, gid, no, warning) {
-  const attributes = `data-action="open-profile" data-id="${esc(c.s.id)}" data-gid="${esc(gid)}" data-no="${esc(no)}" data-warning="${warning}"`;
+  const attributes = `data-action="open-profile" data-id="${esc(c.s.id)}" data-gid="${esc(gid)}" data-no="${esc(no)}"`;
   const name = `<span class="sc-name"><small class="sc-no">${esc(no)}</small> ${esc(c.s.name)}${warning ? '<span class="warn-tag">预警</span>' : ''}</span>`;
   if (!c.configured) {
     return `<button class="stu-card unset" ${attributes}>
@@ -3747,7 +3760,7 @@ function openClassDirectory() {
     byGrade.get(grade).push(g);
   }
   openSheet(`
-    <div class="sheet-head"><h3>班级与名单管理</h3><button class="sheet-close" data-close>${icon('x')}</button></div>
+    <div class="sheet-head"><h3>班级与课表</h3><button class="sheet-close" data-close>${icon('x')}</button></div>
     <div class="list-tools">
       <button class="btn ghost sm" data-action="open-timetable">${icon('calendar')}课表管理</button>
       <button class="btn primary sm" data-action="new-group">${icon('plus')}新建班级</button>
@@ -3868,25 +3881,13 @@ function initSwipeCards() {
 /* ============================== 记录 ================================== */
 function renderRecords() {
   const tab = state.rec.tab;
-  const alert = backupNeeded() ? reminderHTML('backup', '本机数据待备份', 'open-transfer', '备份') : '';
   return `
+    <button class="btn ghost sm records-back" data-action="records-back">← 返回</button>
     <div class="seg">
       <button class="${tab === 'att' ? 'active' : ''}" data-action="rec-tab" data-tab="att">点名记录</button>
       <button class="${tab === 'test' ? 'active' : ''}" data-action="rec-tab" data-tab="test">中考成绩</button>
     </div>
-    ${alert}
-    ${tab === 'att' ? renderAttRecords() : renderTestRecords()}
-    <section class="card data-card">
-      <h3>数据管理</h3>
-      <div class="data-actions">
-        <button class="btn primary sm" data-action="open-transfer">${icon('upload')}数据转移</button>
-        <button class="btn ghost sm" data-action="export-all">${icon('download')}导出总表</button>
-        <button class="btn ghost sm" data-action="export-backup">${icon('download')}导出备份</button>
-        <button class="btn ghost sm" data-action="import-backup">${icon('upload')}导入备份</button>
-        <button class="btn danger sm" data-action="clear-data">清空数据</button>
-      </div>
-      <p class="data-note">数据只存在这台手机的浏览器里（localStorage），不会上传。换手机、清理浏览器缓存前，一定要先导出备份，把备份文件发到微信收藏或电脑保存。</p>
-    </section>`;
+    ${tab === 'att' ? renderAttRecords() : renderTestRecords()}`;
 }
 
 function renderAttRecords() {
@@ -4310,11 +4311,9 @@ function exportAll() {
 }
 
 function exportBackup() {
-  db.settings.lastBackupAt = Date.now();
-  persist();
-  download(`初中体育助手_备份_${localISO()}.json`, JSON.stringify(db, null, 2), 'application/json;charset=utf-8');
+  if (!download(`初中体育助手_备份_${localISO()}.json`, JSON.stringify(db, null, 2), 'application/json;charset=utf-8')) return;
+  markBackup();
   toast('备份已导出，建议发到微信收藏');
-  render();
 }
 
 function importBackup() {
@@ -4346,6 +4345,11 @@ function backupTimeText() {
 function markBackup() {
   db.settings.lastBackupAt = Date.now();
   persist();
+  const time = $('#backupTime');
+  if (time) {
+    time.textContent = '上次备份 · ' + backupTimeText();
+    render();
+  }
 }
 
 function bytesToBase64(bytes) {
@@ -4421,9 +4425,7 @@ async function shareBackupFile() {
     if (e && e.name === 'AbortError') return;
     console.error(e);
   }
-  download(name, json, 'application/json;charset=utf-8');
-  markBackup();
-  toast('已下载备份，请发到微信收藏或文件传输助手');
+  exportBackup();
 }
 
 const MOCK_EXAM_ITEMS = {
@@ -4604,43 +4606,37 @@ function openMockExam() {
 }
 
 function openTransfer() {
-  const groups = db.groups.length;
-  const students = db.students.length;
   openSheet(`
-    <div class="sheet-head"><h3>数据转移</h3><button class="sheet-close" data-close>${icon('x')}</button></div>
-    <div class="sheet-note" style="margin-bottom:12px">
-      手机丢了、摔了、换手机时，用这里把数据带走。<br>
-      数据只在这台手机里，<b>至少每周发一次备份到微信</b>。
-    </div>
-    <div class="transfer-block">
-      <h4>旧手机：把数据发出去</h4>
+    <div class="sheet-head"><h3>备份与数据</h3><button class="sheet-close" data-close>${icon('x')}</button></div>
+    <p class="settings-status">${db.groups.length} 个班 · ${db.students.length} 名学生<span id="backupTime">上次备份 · ${backupTimeText()}</span></p>
+    <section class="transfer-block">
+      <h4>① 备份与恢复</h4>
       <div class="data-actions">
-        <button class="btn primary sm" id="trShare">${icon('upload')}发送备份文件</button>
-        <button class="btn soft sm" id="trCode">${icon('clipboard')}生成迁移码</button>
-        <button class="btn ghost sm" id="trJson">${icon('download')}导出 JSON</button>
+        <button class="btn primary sm" data-action="export-backup">导出备份文件</button>
+        <button class="btn ghost sm" data-action="import-backup">从备份恢复</button>
       </div>
-      <p class="small muted" style="margin-top:8px">「发送备份文件」会调起微信/QQ；不能分享时会自动下载。</p>
-    </div>
-    <div class="transfer-block">
-      <h4>新手机：把数据装回来</h4>
+    </section>
+    <section class="transfer-block">
+      <h4>② 换手机迁移</h4>
       <div class="data-actions">
-        <button class="btn ghost sm" id="trImport">${icon('upload')}从文件恢复</button>
-        <button class="btn ghost sm" id="trPaste">${icon('clipboard')}粘贴迁移码</button>
+        <button class="btn soft sm" data-action="transfer-code">生成迁移码</button>
+        <button class="btn ghost sm" data-action="restore-code">粘贴迁移码恢复</button>
       </div>
+    </section>
+    <section class="transfer-block">
+      <h4>③ 表格导入与导出</h4>
+      <div class="data-actions">
+        <button class="btn soft sm" data-action="mock-exam">导入模拟考成绩（Excel）</button>
+        <button class="btn ghost sm" data-action="export-all">导出成绩总表（Excel）</button>
+      </div>
+      <p class="data-note">成绩总表为 Excel 可打开的 CSV 文件。</p>
+    </section>
+    <p class="small muted">数据仅保存在本机。备份文件和迁移码含学生信息，请仅发给自己。</p>
+    <div class="sheet-foot">
+      <button class="btn danger" data-action="clear-data">清空数据</button>
+      <button class="btn primary" data-close>完成</button>
     </div>
-    <div class="transfer-block">
-      <button class="btn soft sm" id="trMockExam">${icon('upload')}导入模拟考成绩（Excel）</button>
-    </div>
-    <p class="small muted">当前 ${groups} 个班 · ${students} 名学生 · 上次备份：${backupTimeText()}</p>
-    <p class="small muted" style="margin-top:6px">迁移码是一段文字，包含学生姓名，只发给自己，不要发群。</p>
-    <div class="sheet-foot"><button class="btn primary" data-close>完成</button></div>
   `);
-  $('#trShare').addEventListener('click', shareBackupFile);
-  $('#trCode').addEventListener('click', openTransferCode);
-  $('#trJson').addEventListener('click', exportBackup);
-  $('#trImport').addEventListener('click', importBackup);
-  $('#trPaste').addEventListener('click', openRestoreCode);
-  $('#trMockExam').addEventListener('click', openMockExam);
 }
 
 async function openTransferCode() {
@@ -4652,7 +4648,7 @@ async function openTransferCode() {
     const code = await encodeMigration();
     if (!$('#trCodeBody')) return;
     $('#trCodeBody').innerHTML = `
-      <p class="small muted">复制后发到微信「文件传输助手」或收藏。新手机打开 App →「数据转移」→「粘贴迁移码」。</p>
+      <p class="small muted">复制后发到微信「文件传输助手」或收藏。新手机打开设置 →「备份与数据」→「粘贴迁移码恢复」。</p>
       <textarea id="trCodeText" readonly class="code-area" rows="8">${code}</textarea>
       <p class="small muted">共 ${code.length} 个字符。包含学生姓名，别发群。</p>
       <p class="small muted">如果微信提示文字过长，改用「发送备份文件」；也可以把迁移码分两段发，恢复时按顺序粘在一起。</p>
@@ -5107,23 +5103,31 @@ function openWarnSettings() {
 }
 
 function openSettings() {
-  const last = db.settings.lastBackupAt;
-  const lastText = last ? new Date(last).toLocaleDateString('zh-CN') : '从未备份';
+  const entries = [
+    ['open-records', 'list', '历史记录与导出', '点名历史、成绩记录与单次导出'],
+    ['open-transfer', 'upload', '备份与数据', '备份恢复、换机迁移、导入模拟考与导出总表'],
+    ['open-class-directory', 'users', '班级与课表', '班级管理、学生名单与课表导入'],
+    ['open-scoring', 'clipboard', '预警与评分标准', '预警阈值、各项目评分标准']
+  ];
   openSheet(`
-    <div class="sheet-head"><h3>设置与数据</h3><button class="sheet-close" data-close>${icon('x')}</button></div>
-    <p class="settings-status">本机存储 <span>上次备份 · ${lastText}</span></p>
-    <div class="data-actions">
-      <button class="btn soft sm" data-action="open-class-directory">${icon('users')}班级与名单管理</button>
-      <button class="btn primary sm" data-action="open-transfer">${icon('upload')}数据转移 / 换手机</button>
-      <button class="btn ghost sm" data-action="warn-settings">${icon('clipboard')}预警阈值</button>
-      <button class="btn ghost sm" data-action="open-standards">${icon('clipboard')}评分标准</button>
-      <button class="btn ghost sm" data-action="export-backup">${icon('download')}导出备份</button>
-      <button class="btn ghost sm" data-action="import-backup">${icon('upload')}导入备份</button>
-      <button class="btn ghost sm" data-action="export-all">${icon('download')}导出总表</button>
+    <div class="sheet-head"><h3>设置</h3><button class="sheet-close" data-close>${icon('x')}</button></div>
+    <div class="settings-menu">
+      ${entries.map(([action, glyph, title, note]) => `
+        <button data-action="${action}">
+          ${icon(glyph)}<span>${title}<small>${note}</small>
+          ${action === 'open-transfer' ? `<small>上次备份 · ${backupTimeText()}</small>` : ''}</span>
+          <span aria-hidden="true">›</span>
+        </button>`).join('')}
     </div>
-    <div class="sheet-foot">
-      <button class="btn danger" data-action="clear-data">清空数据</button>
-      <button class="btn primary" data-close>完成</button>
+  `);
+}
+
+function openScoring() {
+  openSheet(`
+    <div class="sheet-head"><h3>预警与评分标准</h3><button class="sheet-close" data-close>${icon('x')}</button></div>
+    <div class="data-actions">
+      <button class="btn soft sm" data-action="warn-settings">预警阈值</button>
+      <button class="btn ghost sm" data-action="open-standards">评分标准</button>
     </div>
   `);
 }
@@ -5159,6 +5163,8 @@ function handleAction(action, ds, el) {
       break;
     case 'nav': go(ds.view); break;
     case 'open-settings': openSettings(); break;
+    case 'open-records': closeSheet(); go('records'); break;
+    case 'records-back': go(state.rec.returnView); break;
     case 'open-class-directory': openClassDirectory(); break;
     case 'manage-group': openGroupManagement(ds.gid); break;
     case 'warn-settings': openWarnSettings(); break;
@@ -5220,16 +5226,6 @@ function handleAction(action, ds, el) {
       }
       break;
     }
-    case 'filter-students': {
-      state.test.warningsOnly = ds.filter === 'warnings';
-      $$('[data-action="filter-students"]').forEach(button => {
-        const active = button === el;
-        button.classList.toggle('active', active);
-        button.setAttribute('aria-pressed', String(active));
-      });
-      filterStudentCards($('#testStudentSearch').value);
-      break;
-    }
     case 'new-group': openGroupModal(); break;
     case 'edit-group': openGroupModal(ds.id); break;
     case 'delete-group': deleteGroup(ds.id); break;
@@ -5281,7 +5277,11 @@ function handleAction(action, ds, el) {
 
     case 'export-all': exportAll(); break;
     case 'open-standards': openStandards(); break;
-    case 'export-backup': exportBackup(); break;
+    case 'export-backup': shareBackupFile(); break;
+    case 'transfer-code': openTransferCode(); break;
+    case 'restore-code': openRestoreCode(); break;
+    case 'mock-exam': openMockExam(); break;
+    case 'open-scoring': openScoring(); break;
     case 'import-backup': importBackup(); break;
     case 'clear-data': clearData(); break;
     case 'seed-demo': seedDemo(); break;
