@@ -449,6 +449,28 @@ input, textarea { scroll-margin-top: 70px; scroll-margin-bottom: 150px; }
 .sc-weak.low b { color: var(--red); }
 
 .focus-card { padding: 12px; margin-bottom: 12px; }
+.class-metrics {
+  display: grid; grid-template-columns: 1.5fr 1fr 1fr; gap: 4px;
+  margin: 10px 0; font-size: 11px; color: var(--ink-2); white-space: nowrap;
+}
+.class-metrics strong {
+  display: flex; align-items: center; gap: 4px; margin-top: 3px;
+  font: 700 clamp(15px, 4.8vw, 19px)/1.3 var(--metric-font);
+  color: var(--ink); font-variant-numeric: tabular-nums;
+}
+.class-metrics small { font: 600 11px system-ui; color: var(--ink-2); }
+.class-metrics .up { color: var(--brand); }
+.class-metrics .down { color: var(--red); }
+.class-trend {
+  background: var(--bg-soft); border: 1px solid var(--inset-line);
+  border-radius: 10px; margin-bottom: 6px; color: var(--ink-2); font-size: 11px;
+}
+.trend-caption { display: flex; justify-content: space-between; padding: 6px 9px 0; }
+.trend-scroll { overflow-x: auto; }
+.trend-scroll svg { display: block; }
+.trend-scroll text { fill: var(--ink-2); font: 11px var(--metric-font); }
+.trend-scroll .trend-score { fill: var(--ink); font-weight: 700; }
+.trend-note { text-align: center; padding: 0 4px 6px; }
 .focus-row { display: flex; align-items: center; gap: 8px; padding: 6px 0; border-top: 1px solid var(--line); font-size: 13px; }
 .focus-row .fr-name { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .focus-row .fr-val { color: var(--muted); font-size: 12px; font-variant-numeric: tabular-nums; }
@@ -918,6 +940,8 @@ input[type="checkbox"], input[type="radio"] { accent-color: var(--brand); }
   border-radius: 10px; background: var(--bg-soft); font-size: 12px; font-weight: 600; cursor: pointer;
 }
 .entry-item-choice.no-exam { color: var(--muted); }
+.entry-item-choice .item-average { color: var(--ink-2); white-space: nowrap; }
+.entry-item-category:first-of-type .entry-item-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
 .entry-item-choice[aria-pressed="true"] { border-color: var(--brand); background: var(--brand-soft); color: var(--ink); }
 
 </style>
@@ -1604,11 +1628,48 @@ function bestOf(sid, key) {
   });
   return best;
 }
-function attemptsOf(sid, key) {
-  return db.results.filter(r => r.studentId === sid && r.itemKey === key)
+function attemptsOf(sid, key, records = db.results) {
+  return records.filter(r => r.studentId === sid && r.itemKey === key)
     .sort((a, b) => String(a.date).localeCompare(String(b.date)) || ((a.createdAt || 0) - (b.createdAt || 0)));
 }
-function latestOf(sid, key) { return attemptsOf(sid, key).at(-1) || null; }
+function latestOf(sid, key, records) { return attemptsOf(sid, key, records).at(-1) || null; }
+
+function classItemStats(gid, key) {
+  const selected = studentsOf(gid).filter(s => isExamItem(s, key, gid));
+  const records = new Map(selected.map(s => [s.id, []]));
+  for (const r of db.results) {
+    if (r.groupId === gid && r.itemKey === key && r.date) records.get(r.studentId)?.push(r);
+  }
+  const days = new Map();
+  const scores = [];
+  for (const s of selected) {
+    // 同一学生同日只取最后一次有效记录。
+    const valid = records.get(s.id).filter(r => Number.isFinite(resultScore(r, s.gender)));
+    const latest = latestOf(s.id, key, valid);
+    if (!latest) continue;
+    scores.push(resultScore(latest, s.gender));
+    const daily = new Map();
+    for (const r of valid) {
+      if ((r.createdAt || 0) >= (daily.get(r.date)?.createdAt || 0)) daily.set(r.date, r);
+    }
+    for (const [date, r] of daily) {
+      if (!days.has(date)) days.set(date, []);
+      days.get(date).push(resultScore(r, s.gender));
+    }
+  }
+  const mean = values => Math.round(values.reduce((sum, n) => sum + n, 0) * 10 / values.length) / 10;
+  const all = Array.from(days, ([date, values]) => ({ date, count: values.length, avg: mean(values) }))
+    .sort((a, b) => a.date.localeCompare(b.date));
+  const grouped = all.length > 1 && all.some(d => d.count >= 3);
+  const points = grouped ? all.filter(d => d.count >= 3) : all;
+  const delta = points.length > 1 ? Math.round((points.at(-1).avg - points.at(-2).avg) * 10) / 10 : null;
+  return {
+    average: scores.length ? mean(scores).toFixed(1) : '—',
+    measured: scores.length, selected: selected.length,
+    rate: scores.length ? Math.round(scores.filter(n => n >= 8).length * 100 / scores.length) + '%' : '—',
+    points, grouped, delta
+  };
+}
 function studentCard(s, gid) {
   const keys = studentItemKeys(s);
   const examSet = new Set(keys);
@@ -2618,10 +2679,12 @@ function openTestItemPicker(forFocus = false) {
         <div class="entry-item-grid">
           ${items.map(([key, label]) => {
             const candidates = forFocus ? [] : entryCandidates(g.id, key);
+              const stats = classItemStats(g.id, key);
             const selected = currentItem === key;
             const unselected = !forFocus && !candidates.some(s => isExamItem(s, key, g.id));
             return `<button class="entry-item-choice${unselected ? ' no-exam' : ''}" data-action="${forFocus ? 'pick-focus-item' : 'pick-item'}" data-key="${key}" aria-pressed="${selected}">
               <span>${label}</span>${forFocus ? '' : `<small aria-label="当日已录">${entryItemProgress(candidates, key)}</small>`}
+                <small class="item-average">均分 ${stats.average}</small>
             </button>`;
           }).join('')}
         </div>
@@ -2872,6 +2935,50 @@ function focusResults(cards, key, numbers) {
   return { rows, measured: measured.length };
 }
 
+function classTrendHTML({ points, grouped }) {
+  if (!points.length) return '';
+  const values = points.map(p => p.avg);
+  const low = Math.max(0, Math.floor(Math.min(...values) - 0.5));
+  const high = Math.min(10, Math.ceil(Math.max(...values) + 0.5));
+  const y = score => 21 + (high - score) * 55 / (high - low);
+  const x = i => points.length === 1 ? 55 : 22 + 67 * i / (points.length - 1);
+  const line = points.map((p, i) => `${x(i)},${y(p.avg)}`).join(' ');
+  return `<div class="class-trend">
+    <div class="trend-caption">全班趋势 · 得分${grouped ? '<span>仅计 ≥3 人测试日</span>' : ''}</div>
+    <div class="trend-scroll">
+      <svg width="100%" height="120" style="min-width:${Math.ceil((points.length - 1) * 82)}px" role="img" aria-label="按测试日期统计的全班平均分">
+        ${[high, (high + low) / 2, low].map(n => `
+          <text x="10%" y="${y(n) + 4}" text-anchor="end">${n}</text>
+          <line x1="12%" x2="98%" y1="${y(n)}" y2="${y(n)}" class="chart-grid"/>`).join('')}
+        ${points.length > 1 ? `<svg width="100%" height="120" viewBox="0 0 100 120" preserveAspectRatio="none">
+          <defs><linearGradient id="classFade" x2="0" y2="1"><stop stop-color="var(--brand)" stop-opacity=".15"/><stop offset="1" stop-color="var(--brand)" stop-opacity="0"/></linearGradient></defs>
+          <polygon points="22,85 ${line} 89,85" fill="url(#classFade)"/>
+          <polyline points="${line}" fill="none" stroke="var(--brand)" stroke-width="2" vector-effect="non-scaling-stroke"/>
+        </svg>` : ''}
+        ${points.map((p, i) => `<g text-anchor="middle">
+          <title>${esc(p.date)} · ${p.avg.toFixed(1)} 分 · ${p.count} 人</title>
+          <circle cx="${x(i)}%" cy="${y(p.avg)}" r="3.5" class="chart-dot" stroke-width="2"/>
+          <text x="${x(i)}%" y="${y(p.avg) - 9}" class="trend-score">${p.avg.toFixed(1)}分</text>
+          <text x="${x(i)}%" y="98">${esc(p.date.slice(5))}</text>
+          <text x="${x(i)}%" y="113">(${p.count}人)</text>
+        </g>`).join('')}
+      </svg>
+    </div>
+    ${points.length === 1 ? '<div class="trend-note">再录入一次测试后将生成全班趋势曲线</div>' : ''}
+  </div>`;
+}
+
+function classItemHTML(stats) {
+  const { average, measured, selected, rate, delta } = stats;
+  const change = delta == null ? '' : `<small class="${delta > 0 ? 'up' : delta < 0 ? 'down' : ''}" aria-label="最近两个趋势测试日均分变化">
+    ${delta === 0 ? '持平' : (delta > 0 ? '↑ +' : '↓ ') + delta.toFixed(1)}</small>`;
+  return `<div class="class-metrics">
+    <div>全班均分<strong>${average}${measured ? '分' : ''}${change}</strong></div>
+    <div>已测人数<strong>${measured}/${selected}</strong></div>
+    <div>达标率(≥8分)<strong>${rate}</strong></div>
+  </div>${classTrendHTML(stats)}`;
+}
+
 function renderStudentList(g) {
   const cards = classCards(g.id);
   const numbers = classNumbers(g.id);
@@ -2920,6 +3027,7 @@ function renderStudentList(g) {
         <strong>重点关注 · ${ITEMS[focusKey].short}</strong>
         <span>切换项目 <span aria-hidden="true">▾</span></span>
       </button>
+      ${classItemHTML(classItemStats(g.id, focusKey))}
       ${focus.rows.length ? focus.rows.map(f => `<div class="focus-row">
         <span class="fr-name">${esc(f.name)}</span>
         <span class="fr-val">${resultValue(f.latest)}</span>
@@ -2939,6 +3047,8 @@ function filterStudentCards(value) {
   const clear = $('[data-action="clear-student-search"]');
   if (clear) clear.hidden = !value;
   $('#studentOverview').hidden = Boolean(query);
+  const trend = $('.trend-scroll');
+  if (!query && trend) trend.scrollLeft = trend.scrollWidth;
   const cards = $$('#testStudentList .stu-card');
   const students = new Map(studentsOf(state.test.groupId).map(s => [s.id, s]));
   let shown = 0;
